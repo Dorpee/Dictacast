@@ -8,8 +8,8 @@ import { env } from "../env";
  * Supabase client bound to the signed-in user's cookies.
  * Use it for auth (who is this user?). Data access goes through lib/repo.ts.
  */
-export function createServerSupabase() {
-  const cookieStore = cookies();
+export async function createServerSupabase() {
+  const cookieStore = await cookies();
   return createServerClient(env.supabaseUrl, env.supabaseAnonKey, {
     cookies: {
       getAll: () => cookieStore.getAll(),
@@ -17,7 +17,7 @@ export function createServerSupabase() {
         try {
           list.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
         } catch {
-          // Called from a Server Component: cookies are read-only there. middleware.ts refreshes them.
+          // Called from a Server Component: cookies are read-only there. proxy.ts refreshes them.
         }
       },
     },

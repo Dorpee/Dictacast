@@ -114,8 +114,13 @@ export async function createClient(input: NewClient): Promise<Client> {
   return check(await db().from("clients").insert(row as never).select("*").single()) as Client;
 }
 
+/** Copy of an object without the given keys (used to keep ids and owners immutable on update). */
+function omit<T extends object>(obj: T, keys: string[]): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(obj).filter(([k]) => !keys.includes(k)));
+}
+
 export async function updateClient(id: string, patch: Partial<Client>): Promise<Client> {
-  const { id: _ignore, ...rest } = patch;
+  const rest = omit(patch, ["id"]);
   if (isDemoMode) {
     const c = demo().clients.find((x) => x.id === id);
     if (!c) throw new Error("Client not found");
@@ -201,7 +206,7 @@ async function insertRow<T extends Table>(table: T, row: Row[T]): Promise<Row[T]
 }
 
 async function updateRow<T extends Table>(table: T, id: string, patch: Partial<Row[T]>): Promise<Row[T]> {
-  const { id: _i, client_id: _c, ...rest } = patch as Record<string, unknown>;
+  const rest = omit(patch, ["id", "client_id"]);
   if (isDemoMode) {
     const r = (demo()[table] as Row[T][]).find((x) => x.id === id);
     if (!r) throw new Error("Not found");

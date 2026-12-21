@@ -10,7 +10,7 @@ import { VideoCard } from "@/components/dashboard/VideoCard";
 import { VoiceNotes } from "@/components/dashboard/VoiceNotes";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
 import { getClientContent, getClientForUser } from "@/lib/repo";
-import { formatMonth, parseDay } from "@/lib/utils";
+import { countSince, formatMonth, parseDay } from "@/lib/utils";
 
 export const metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
@@ -24,7 +24,8 @@ const SECTIONS = [
   ["report", "Report"],
 ];
 
-export default async function DashboardPage({ searchParams }: { searchParams: { welcome?: string; checkout?: string } }) {
+export default async function DashboardPage(props: { searchParams: Promise<{ welcome?: string; checkout?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const admin = isAdmin(user);
@@ -34,6 +35,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   const { posts, videos, newsletter, voiceNotes } = await getClientContent(client.id);
   const month = posts[0] ? parseDay(posts[0].scheduled_date) : new Date();
   const ready = posts.filter((p) => p.status !== "draft").length + videos.filter((v) => v.status !== "draft").length + (newsletter && newsletter.status !== "draft" ? 1 : 0);
+  // Voice notes from the last 7 days count toward this week's goal of 2.
+  const notesThisWeek = countSince(voiceNotes, 7);
   const needsPayment = client.status === "pending_payment" || client.status === "past_due" || client.status === "onboarding";
 
   return (
@@ -87,7 +90,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
         <section id="voice-notes" className="scroll-mt-24">
           <h2 className="section-title mb-2">Voice notes</h2>
           <p className="mb-6 text-muted">Your only job: 2 notes a week. We turn them into next month&apos;s content.</p>
-          <VoiceNotes notes={voiceNotes} clientId={client.id} />
+          <VoiceNotes notes={voiceNotes} clientId={client.id} thisWeek={notesThisWeek} />
         </section>
 
         <section id="report" className="scroll-mt-24 pb-10">

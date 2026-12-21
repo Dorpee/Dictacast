@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/dashboard";
 
   if (code) {
-    const { error } = await createServerSupabase().auth.exchangeCodeForSession(code);
+    const { error } = await (await createServerSupabase()).auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, req.url));
   }
   return NextResponse.redirect(new URL("/login?error=link", req.url));

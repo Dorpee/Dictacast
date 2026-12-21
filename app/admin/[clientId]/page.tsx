@@ -15,7 +15,8 @@ export const metadata = { title: "Manage clinic" };
 export const dynamic = "force-dynamic";
 
 /** Everything the team does for one clinic, on one page. */
-export default async function ManageClientPage({ params }: { params: { clientId: string } }) {
+export default async function ManageClientPage(props: { params: Promise<{ clientId: string }> }) {
+  const params = await props.params;
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/admin");
   if (!isAdmin(user)) redirect("/dashboard");

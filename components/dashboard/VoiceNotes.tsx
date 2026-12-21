@@ -6,15 +6,14 @@ import type { VoiceNote } from "@/lib/types";
 import { uploadFile } from "@/lib/upload-client";
 import { cn, formatDateTime } from "@/lib/utils";
 
-/** Drag-and-drop voice-note upload + list of notes with transcription. */
-export function VoiceNotes({ notes, clientId }: { notes: VoiceNote[]; clientId: string }) {
+/**
+ * Drag-and-drop voice-note upload + list of notes with transcription.
+ * `thisWeek` (notes in the last 7 days) is counted on the server so rendering stays pure.
+ */
+export function VoiceNotes({ notes, clientId, thisWeek }: { notes: VoiceNote[]; clientId: string; thisWeek: number }) {
   const router = useRouter();
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState("");
-
-  // Notes from the last 7 days count toward this week's goal of 2.
-  const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
-  const thisWeek = notes.filter((n) => new Date(n.created_at).getTime() > weekAgo).length;
 
   const drop = useDropzone({
     accept: { "audio/*": [".m4a", ".mp3", ".wav", ".ogg", ".opus", ".webm", ".aac"], "video/mp4": [".mp4"] },

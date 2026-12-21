@@ -9,7 +9,7 @@ export const DEMO_USER: AppUser = { id: "demo-user", email: "demo@example.com" }
 /** The signed-in user, or null. */
 export async function getCurrentUser(): Promise<AppUser | null> {
   if (isDemoMode) return DEMO_USER;
-  const supabase = createServerSupabase();
+  const supabase = await createServerSupabase();
   const {
     data: { user },
   } = await supabase.auth.getUser();

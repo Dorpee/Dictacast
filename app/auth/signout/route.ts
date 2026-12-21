@@ -4,6 +4,6 @@ import { createServerSupabase } from "@/lib/supabase/server";
 
 /** POST /auth/signout */
 export async function POST(req: NextRequest) {
-  if (isSupabaseConfigured) await createServerSupabase().auth.signOut();
+  if (isSupabaseConfigured) await (await createServerSupabase()).auth.signOut();
   return NextResponse.redirect(new URL("/", req.url), { status: 303 });
 }

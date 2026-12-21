@@ -6,7 +6,7 @@ The clinic pays **$2,500/month** and receives, inside this app, every month:
 **12 Instagram posts · 4 short videos · 1 patient newsletter · 1 performance report.**
 The dentist only sends **2 voice notes a week**.
 
-Built with Next.js 14 (App Router) · TypeScript · Tailwind CSS · Supabase (Auth, Postgres, Storage) · Stripe · OpenAI.
+Built with Next.js 16 (App Router) · TypeScript · Tailwind CSS · Supabase (Auth, Postgres, Storage) · Stripe · OpenAI.
 
 ---
 
@@ -146,7 +146,6 @@ scripts/seed.ts           seeds Beverly Hills Smile Studio
 - [ ] **Demo clinic name.** "Beverly Hills Smile Studio" is sample data. A real practice may use a similar name, so keep it off public marketing, or rename it in `lib/demo-data.ts`.
 - [ ] **Images.** Sample posts use generated, on-brand artwork (`/api/placeholder`). They contain no patient photos. To use stock photos instead, set a post's `image_url` to an `https://images.unsplash.com/...` URL (already allowed in `next.config.mjs`) and follow the Unsplash license. Only post patient before/after photos with signed, HIPAA-compliant consent.
 - [ ] **Instagram.** Onboarding step 3 is a mock. Real performance data needs the Instagram Graph API (a Meta app + review).
-- [ ] **Next.js version.** As requested, this uses Next.js 14 (14.2.35). `npm audit` reports security advisories for Next 14 that are only fixed in newer major versions. Plan an upgrade to the current Next.js before handling real patient or payment traffic.
 - [ ] **Health data.** Keep patient-identifying information out of voice notes and captions. This app is not set up as a HIPAA-compliant system, and Supabase and OpenAI need business associate agreements (BAAs) before you store protected health information (PHI).
 
 ## Scripts

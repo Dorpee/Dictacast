@@ -62,3 +62,9 @@ export function parseHashtags(input: string | string[]): string[] {
 }
 
 export const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+
+/** How many items were created in the last `days` days (by `created_at`). */
+export function countSince(items: { created_at: string }[], days: number, now = Date.now()) {
+  const since = now - days * 24 * 3600 * 1000;
+  return items.filter((i) => new Date(i.created_at).getTime() > since).length;
+}

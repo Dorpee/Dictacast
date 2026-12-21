@@ -6,9 +6,10 @@ import { getPost, updatePost } from "@/lib/repo";
  * PATCH /api/posts/:id — the dentist marks a ready post as posted
  * (or back to ready). Content edits are admin-only (see /api/admin/posts).
  */
-export const PATCH = route(async (req: Request, { params }: { params: { id: string } }) => {
+export const PATCH = route(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const user = await requireUser();
-  const post = await getPost(params.id);
+  const { id } = await ctx.params;
+  const post = await getPost(id);
   if (!post) throw new HttpError(404, "Post not found.");
   await requireClientAccess(user, post.client_id);
 
