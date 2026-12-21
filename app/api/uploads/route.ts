@@ -24,7 +24,8 @@ const ALLOWED_TYPES: Record<Purpose, RegExp> = {
 };
 
 export const POST = route(async (req: Request) => {
-  if (isDemoMode) throw new HttpError(400, "Uploads go to memory in demo mode.");
+  // Demo mode: tell the browser to keep the file in memory instead.
+  if (isDemoMode) return NextResponse.json({ demo: true });
   const user = await requireUser();
   const b = await readJson<{ purpose?: Purpose; clientId?: string; fileName?: string; contentType?: string }>(req);
 

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { SUPABASE_PUBLIC_ANON_KEY, SUPABASE_PUBLIC_URL } from "@/lib/supabase/public-config";
 
 /**
  * Next.js proxy (formerly "middleware").
@@ -9,9 +10,10 @@ import { NextResponse, type NextRequest } from "next/server";
 const PROTECTED = ["/dashboard", "/admin", "/onboarding"];
 
 export async function proxy(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anon) return NextResponse.next();
+  const url = SUPABASE_PUBLIC_URL;
+  const anon = SUPABASE_PUBLIC_ANON_KEY;
+  // Demo mode until the server's secret key is set: every page stays open.
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return NextResponse.next();
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, anon, {

@@ -8,7 +8,7 @@
  *
  * Demo mode: images become data URLs kept in memory; audio/video keep only their name.
  */
-import { createBrowserSupabase, supabaseEnabledInBrowser } from "./supabase/browser";
+import { createBrowserSupabase } from "./supabase/browser";
 
 export type UploadPurpose = "logo" | "post_image" | "video" | "thumbnail" | "voice_note";
 
@@ -32,11 +32,6 @@ export async function uploadFile(file: File, purpose: UploadPurpose, clientId?: 
     throw new Error(`File is too large (max ${Math.round(MAX_BYTES[purpose] / 1024 / 1024)} MB).`);
   }
 
-  if (!supabaseEnabledInBrowser) {
-    const isImage = file.type.startsWith("image/") && file.size < 3 * 1024 * 1024;
-    return { url: isImage ? await readAsDataUrl(file) : null, path: null };
-  }
-
   const res = await fetch("/api/uploads", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -44,6 +39,12 @@ export async function uploadFile(file: File, purpose: UploadPurpose, clientId?: 
   });
   const signed = await res.json();
   if (!res.ok) throw new Error(signed.error || "Upload failed.");
+
+  // Demo mode (server has no Supabase secret key): keep small images in memory.
+  if (signed.demo) {
+    const isImage = file.type.startsWith("image/") && file.size < 3 * 1024 * 1024;
+    return { url: isImage ? await readAsDataUrl(file) : null, path: null };
+  }
 
   const { error } = await createBrowserSupabase()
     .storage.from(signed.bucket)

@@ -3,10 +3,12 @@
  * Server-only values must never be imported into client components.
  */
 
+import { SUPABASE_PUBLIC_ANON_KEY, SUPABASE_PUBLIC_URL } from "./supabase/public-config";
+
 export const env = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
+  supabaseUrl: SUPABASE_PUBLIC_URL,
+  supabaseAnonKey: SUPABASE_PUBLIC_ANON_KEY,
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
   adminEmails: (process.env.ADMIN_EMAILS || "")
     .split(",")
