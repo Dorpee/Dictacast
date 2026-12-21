@@ -6,6 +6,8 @@ import { PLAN } from "@/lib/env";
 import { placeholderUrl } from "@/lib/placeholder";
 import { usd } from "@/lib/utils";
 
+const REAL_TESTIMONIALS = TESTIMONIALS.filter((t) => !t.placeholder);
+
 /** Public marketing page. */
 
 const GRID = [
@@ -130,19 +132,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Testimonials (placeholders until real client quotes are added) */}
-      <section className="container-x py-20">
-        <h2 className="section-title">What clinics say</h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {TESTIMONIALS.map((t, i) => (
-            <figure key={i} className={`card flex flex-col p-6 ${t.placeholder ? "border-dashed" : ""}`}>
-              {t.placeholder && <span className="mb-4 self-start rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">Placeholder: add a real client quote</span>}
-              <blockquote className="flex-1 text-lg leading-relaxed">“{t.quote}”</blockquote>
-              <figcaption className="mt-6 text-sm"><span className="font-semibold">{t.person}</span><span className="text-muted"> · {t.clinic}, {t.city}</span></figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
+      {/* Testimonials: only real, approved client quotes are shown. The section
+          stays hidden until at least one entry in testimonials.ts is real. */}
+      {REAL_TESTIMONIALS.length > 0 && (
+        <section className="container-x py-20">
+          <h2 className="section-title">What clinics say</h2>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {REAL_TESTIMONIALS.map((t, i) => (
+              <figure key={i} className="card flex flex-col p-6">
+                <blockquote className="flex-1 text-lg leading-relaxed">“{t.quote}”</blockquote>
+                <figcaption className="mt-6 text-sm"><span className="font-semibold">{t.person}</span><span className="text-muted"> · {t.clinic}, {t.city}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Sample request */}
       <section id="sample" className="bg-gold-50 py-20">

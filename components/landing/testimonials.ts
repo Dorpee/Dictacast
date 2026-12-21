@@ -6,7 +6,8 @@
  * testimonials is deceptive advertising and is prohibited in the US
  * (FTC rule on fake reviews and testimonials, 16 CFR Part 465).
  *
- * Set `placeholder: false` once a quote is real; placeholders are visibly labeled.
+ * Set `placeholder: false` once a quote is real. Placeholders are never shown:
+ * the landing page hides the whole section until at least one quote is real.
  */
 export interface Testimonial {
   quote: string;

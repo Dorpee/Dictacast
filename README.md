@@ -30,7 +30,7 @@ Use it to explore the product or run sales demos. Add the keys below to go live.
 
 | Page | What it is |
 |---|---|
-| `/` | Landing page: hero, deliverables, how it works, pricing, testimonials, "Book a Free Sample Post" form |
+| `/` | Landing page: hero, deliverables, how it works, pricing, testimonials (hidden until real ones are added), "Book a Free Sample Post" form |
 | `/login` | Passwordless magic-link sign-in |
 | `/onboarding` | 4 steps: clinic + colors + logo → services → connect Instagram (mock) → done |
 | `/dashboard` | The dentist's month: calendar, posts, videos, newsletter, voice notes, report |
