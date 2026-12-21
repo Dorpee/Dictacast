@@ -1,0 +1,40 @@
+/**
+ * Central place for environment configuration.
+ * Server-only values must never be imported into client components.
+ */
+
+export const env = {
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
+  supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
+  adminEmails: (process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean),
+  demoClientEmail: (process.env.DEMO_CLIENT_EMAIL || "demo@example.com").toLowerCase(),
+  openaiKey: process.env.OPENAI_API_KEY || "",
+  openaiModel: process.env.OPENAI_MODEL || "gpt-4o-mini",
+  openaiTranscribeModel: process.env.OPENAI_TRANSCRIBE_MODEL || "whisper-1",
+  stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",
+  stripePriceId: process.env.STRIPE_PRICE_ID || "",
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
+};
+
+/**
+ * When Supabase is not configured the app runs in DEMO MODE:
+ * no login, an in-memory database preloaded with the demo clinic,
+ * and payments/AI simulated. Perfect for local previews and sales demos.
+ */
+export const isSupabaseConfigured = Boolean(
+  env.supabaseUrl && env.supabaseAnonKey && env.supabaseServiceKey,
+);
+export const isDemoMode = !isSupabaseConfigured;
+
+/** Plan constants */
+export const PLAN = {
+  id: "done_for_you_2500",
+  name: "Done-For-You Content",
+  priceMonthlyUsd: 2500,
+  deliverables: { posts: 12, videos: 4, newsletters: 1, reports: 1 },
+};

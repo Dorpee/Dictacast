@@ -1,0 +1,38 @@
+{
+  "name": "dental-content-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Done-for-you content platform for luxury dental and aesthetic clinics.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx scripts/seed.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "next": "^14.2.35",
+    "openai": "^7.77.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-dropzone": "^20.2.3",
+    "server-only": "^0.0.1",
+    "stripe": "^23.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "autoprefixer": "^10.7.1",
+    "dotenv": "^18.0.10",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^14.2.35",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

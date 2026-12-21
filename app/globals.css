@@ -1,0 +1,27 @@
+@tailwind base;
+
+/* Grids without an explicit column count get one shrinkable column, so large images
+   (e.g. 1080px artwork) can never push a page wider than a phone screen.
+   Any grid-cols-* utility, responsive ones included, overrides this. */
+@layer base {
+  [class~="grid"] { grid-template-columns: minmax(0, 1fr); }
+}
+@tailwind components;
+@tailwind utilities;
+
+/* Shared building blocks. Keep components readable by using these instead of long class lists. */
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .card { @apply rounded-3xl border border-line bg-white shadow-card; }
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-navy text-white hover:bg-navy-700; }
+  .btn-gold { @apply btn bg-gold text-navy hover:bg-gold-600 hover:text-white; }
+  .btn-ghost { @apply btn border border-line bg-white text-navy hover:border-navy; }
+  .btn-sm { @apply min-h-[36px] px-3.5 text-xs; }
+  .input { @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-navy placeholder:text-muted/70 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30; }
+  .label { @apply mb-1.5 block text-sm font-medium text-navy; }
+  .section-title { @apply text-2xl font-semibold tracking-tight text-navy sm:text-3xl; }
+}
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }

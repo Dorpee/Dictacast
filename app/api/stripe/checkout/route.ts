@@ -1,0 +1,50 @@
+import { NextResponse } from "next/server";
+import { env, isDemoMode, PLAN } from "@/lib/env";
+import { HttpError, requireClientAccess, requireUser, route } from "@/lib/guards";
+import { updateClient } from "@/lib/repo";
+import { getStripe } from "@/lib/stripe";
+
+/**
+ * POST /api/stripe/checkout — starts the $2,500/month subscription in Stripe Checkout.
+ * Uses STRIPE_PRICE_ID when set; otherwise the price is created inline.
+ * The webhook (/api/stripe/webhook) activates the clinic once payment succeeds.
+ */
+export const POST = route(async () => {
+  const user = await requireUser();
+  const client = await requireClientAccess(user);
+
+  const stripe = getStripe();
+  if (!stripe) {
+    if (isDemoMode) {
+      await updateClient(client.id, { status: "active" });
+      return NextResponse.json({ url: "/dashboard?checkout=demo" });
+    }
+    throw new HttpError(503, "Payments are not configured yet (STRIPE_SECRET_KEY).");
+  }
+
+  const session = await stripe.checkout.sessions.create({
+    mode: "subscription",
+    client_reference_id: client.id,
+    ...(client.stripe_customer_id ? { customer: client.stripe_customer_id } : { customer_email: client.email }),
+    line_items: [
+      env.stripePriceId
+        ? { price: env.stripePriceId, quantity: 1 }
+        : {
+            quantity: 1,
+            price_data: {
+              currency: "usd",
+              unit_amount: PLAN.priceMonthlyUsd * 100,
+              recurring: { interval: "month" },
+              product_data: { name: "Dental Content Engine: Done-For-You Content" },
+            },
+          },
+    ],
+    subscription_data: { metadata: { client_id: client.id } },
+    metadata: { client_id: client.id },
+    allow_promotion_codes: true,
+    success_url: `${env.siteUrl}/dashboard?checkout=success`,
+    cancel_url: `${env.siteUrl}/dashboard?checkout=canceled`,
+  });
+
+  return NextResponse.json({ url: session.url });
+});

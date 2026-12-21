@@ -1,0 +1,54 @@
+import { NextResponse } from "next/server";
+import { isAdmin } from "@/lib/auth";
+import { isDemoMode } from "@/lib/env";
+import { HttpError, readJson, requireClientAccess, requireUser, route } from "@/lib/guards";
+import { createAdminSupabase } from "@/lib/supabase/server";
+import { safeFileName } from "@/lib/utils";
+
+/**
+ * POST /api/uploads — returns a one-time signed URL so the browser can upload
+ * straight to Supabase Storage. Who may upload what:
+ *  - logo:        the signed-in dentist (own folder) or an admin
+ *  - voice_note:  the clinic's dentist or an admin
+ *  - post_image, video, thumbnail: admins only
+ */
+const BUCKET = { logo: "logos", voice_note: "voice-notes", post_image: "content", video: "content", thumbnail: "content" } as const;
+type Purpose = keyof typeof BUCKET;
+
+const ALLOWED_TYPES: Record<Purpose, RegExp> = {
+  logo: /^image\//,
+  post_image: /^image\//,
+  thumbnail: /^image\//,
+  video: /^video\//,
+  voice_note: /^(audio\/|video\/mp4$|video\/webm$)/, // phones often label voice memos as video/mp4
+};
+
+export const POST = route(async (req: Request) => {
+  if (isDemoMode) throw new HttpError(400, "Uploads go to memory in demo mode.");
+  const user = await requireUser();
+  const b = await readJson<{ purpose?: Purpose; clientId?: string; fileName?: string; contentType?: string }>(req);
+
+  const purpose = b.purpose as Purpose;
+  if (!purpose || !(purpose in BUCKET)) throw new HttpError(400, "Unknown upload type.");
+  if (!ALLOWED_TYPES[purpose].test(String(b.contentType || ""))) throw new HttpError(400, "This file type is not allowed here.");
+
+  let folder: string;
+  if (purpose === "post_image" || purpose === "video" || purpose === "thumbnail") {
+    if (!isAdmin(user)) throw new HttpError(403, "Admins only.");
+    folder = (await requireClientAccess(user, b.clientId)).id;
+  } else if (purpose === "voice_note") {
+    folder = (await requireClientAccess(user, b.clientId)).id;
+  } else {
+    // Logo: during onboarding the clinic may not exist yet, so use the user's own folder.
+    folder = b.clientId && isAdmin(user) ? (await requireClientAccess(user, b.clientId)).id : user.id;
+  }
+
+  const bucket = BUCKET[purpose];
+  const path = `${folder}/${purpose}/${Date.now()}-${safeFileName(b.fileName || "file")}`;
+  const storage = createAdminSupabase().storage.from(bucket);
+  const { data, error } = await storage.createSignedUploadUrl(path);
+  if (error || !data) throw new Error(error?.message || "Could not create upload URL");
+
+  const publicUrl = bucket === "voice-notes" ? null : storage.getPublicUrl(path).data.publicUrl;
+  return NextResponse.json({ bucket, path: data.path, token: data.token, publicUrl });
+});
