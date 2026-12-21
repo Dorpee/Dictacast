@@ -7,7 +7,8 @@ import { getStripe } from "@/lib/stripe";
 /**
  * POST /api/stripe/checkout — starts the $2,500/month subscription in Stripe Checkout.
  * Uses STRIPE_PRICE_ID when set; otherwise the price is created inline.
- * The webhook (/api/stripe/webhook) activates the clinic once payment succeeds.
+ * The success page confirms the session with Stripe and activates the clinic
+ * (lib/billing.ts); the optional webhook does the same.
  */
 export const POST = route(async () => {
   const user = await requireUser();
@@ -42,7 +43,7 @@ export const POST = route(async () => {
     subscription_data: { metadata: { client_id: client.id } },
     metadata: { client_id: client.id },
     allow_promotion_codes: true,
-    success_url: `${env.siteUrl}/dashboard?checkout=success`,
+    success_url: `${env.siteUrl}/dashboard?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${env.siteUrl}/dashboard?checkout=canceled`,
   });
 

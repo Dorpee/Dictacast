@@ -8,6 +8,7 @@ import { VideosManager } from "@/components/admin/VideosManager";
 import { AppHeader } from "@/components/AppHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
+import { refreshBilling } from "@/lib/billing";
 import { getClient, getClientContent } from "@/lib/repo";
 import { formatDateTime } from "@/lib/utils";
 
@@ -21,8 +22,9 @@ export default async function ManageClientPage(props: { params: Promise<{ client
   if (!user) redirect("/login?next=/admin");
   if (!isAdmin(user)) redirect("/dashboard");
 
-  const client = await getClient(params.clientId);
-  if (!client) notFound();
+  const found = await getClient(params.clientId);
+  if (!found) notFound();
+  const client = await refreshBilling(found); // latest payment status from Stripe
   const { posts, videos, newsletter, voiceNotes } = await getClientContent(client.id);
 
   return (

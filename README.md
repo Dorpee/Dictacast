@@ -61,7 +61,7 @@ cp .env.example .env.local
 | `SUPABASE_SERVICE_ROLE_KEY` | (needed for the server) | same page, `service_role` key. **Server only, never expose it.** |
 | `OPENAI_API_KEY` | `OPENAI_API_KEY` | platform.openai.com → API keys |
 | `STRIPE_SECRET_KEY` | `STRIPE_KEY` | Stripe → Developers → API keys |
-| `STRIPE_WEBHOOK_SECRET` | | Stripe → Developers → Webhooks (step 4) |
+| `STRIPE_WEBHOOK_SECRET` | | optional: Stripe → Developers → Webhooks (step 4) |
 | `STRIPE_PRICE_ID` | optional | a $2,500/month recurring price. Empty = created inline at checkout |
 | `ADMIN_EMAILS` | | comma-separated e-mails that can open `/admin` |
 | `DEMO_CLIENT_EMAIL` | | e-mail that owns the seeded demo clinic |
@@ -79,11 +79,13 @@ This loads **Beverly Hills Smile Studio** with 12 posts, 4 videos, 1 newsletter 
 
 ### 4. Stripe
 
-1. *(Optional)* Create a product "Dictacast" with a **$2,500/month** recurring price and put its ID in `STRIPE_PRICE_ID`.
-2. **Developers → Webhooks → Add endpoint**: `https://YOUR-DOMAIN/api/stripe/webhook`, with the events `checkout.session.completed`, `customer.subscription.updated` and `customer.subscription.deleted`. Copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
-3. **Settings → Billing → Customer portal**: turn on cancellation, so "cancel anytime" works from the dashboard's Billing button.
+Only `STRIPE_SECRET_KEY` is required (start with the `sk_test_...` key, switch to `sk_live_...` when the Stripe account is activated). The rest is automatic:
 
-Local testing: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
+- The $2,500/month price is created inline at checkout (or set `STRIPE_PRICE_ID` to use your own Price).
+- After checkout, the dashboard confirms the session with Stripe and activates the clinic; every dashboard load re-reads the subscription, so cancellations and failed payments show up without a webhook (`lib/billing.ts`).
+- The Customer Portal configuration (update card, invoices, cancel anytime) is created on first use.
+
+*(Optional, for instant updates)* **Developers → Webhooks → Add endpoint**: `https://YOUR-DOMAIN/api/stripe/webhook`, with the events `checkout.session.completed`, `customer.subscription.updated` and `customer.subscription.deleted`. Copy the signing secret into `STRIPE_WEBHOOK_SECRET`. Local testing: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 
 ### 5. OpenAI (optional)
 

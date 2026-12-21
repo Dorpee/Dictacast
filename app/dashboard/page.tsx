@@ -9,6 +9,7 @@ import { SubscribeBanner } from "@/components/dashboard/SubscribeBanner";
 import { VideoCard } from "@/components/dashboard/VideoCard";
 import { VoiceNotes } from "@/components/dashboard/VoiceNotes";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
+import { confirmCheckout, refreshBilling } from "@/lib/billing";
 import { getClientContent, getClientForUser } from "@/lib/repo";
 import { countSince, formatMonth, parseDay } from "@/lib/utils";
 
@@ -24,13 +25,16 @@ const SECTIONS = [
   ["report", "Report"],
 ];
 
-export default async function DashboardPage(props: { searchParams: Promise<{ welcome?: string; checkout?: string }> }) {
+export default async function DashboardPage(props: { searchParams: Promise<{ welcome?: string; checkout?: string; session_id?: string }> }) {
   const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const admin = isAdmin(user);
-  const client = await getClientForUser(user);
-  if (!client) redirect(admin ? "/admin" : "/onboarding");
+  const found = await getClientForUser(user);
+  if (!found) redirect(admin ? "/admin" : "/onboarding");
+  // Sync payment status straight from Stripe (no webhook needed).
+  const client =
+    searchParams.checkout === "success" ? await confirmCheckout(found, searchParams.session_id) : await refreshBilling(found);
 
   const { posts, videos, newsletter, voiceNotes } = await getClientContent(client.id);
   const month = posts[0] ? parseDay(posts[0].scheduled_date) : new Date();
