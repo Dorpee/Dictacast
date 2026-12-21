@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════
--- Dental Content Engine — database schema
+-- Dictacast — database schema
 -- Run once in Supabase: SQL Editor → New query → paste → Run.
 -- Safe to re-run (uses IF NOT EXISTS / ON CONFLICT).
 -- ════════════════════════════════════════════════════════════════════

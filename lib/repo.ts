@@ -44,8 +44,8 @@ function createDemoDb(): DemoDb {
 }
 
 // Survive hot reloads in `next dev`.
-const g = globalThis as unknown as { __dceDemoDb?: DemoDb };
-const demo = () => (g.__dceDemoDb ??= createDemoDb());
+const g = globalThis as unknown as { __dictacastDemoDb?: DemoDb };
+const demo = () => (g.__dictacastDemoDb ??= createDemoDb());
 
 const db = () => createAdminSupabase();
 

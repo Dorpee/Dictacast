@@ -5,8 +5,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Dental Content Engine", template: "%s · Dental Content Engine" },
-  description: "Done-for-you Instagram posts, short videos and newsletters for luxury dental and aesthetic clinics. You just record 2 voice notes a week.",
+  title: { default: "Dictacast", template: "%s · Dictacast" },
+  description: "Dictacast: done-for-you Instagram posts, short videos and newsletters for luxury dental and aesthetic clinics. You just record 2 voice notes a week.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

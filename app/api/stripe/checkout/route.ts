@@ -35,7 +35,7 @@ export const POST = route(async () => {
               currency: "usd",
               unit_amount: PLAN.priceMonthlyUsd * 100,
               recurring: { interval: "month" },
-              product_data: { name: "Dental Content Engine: Done-For-You Content" },
+              product_data: { name: "Dictacast: Done-For-You Content" },
             },
           },
     ],

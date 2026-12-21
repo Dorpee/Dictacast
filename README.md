@@ -1,6 +1,6 @@
-# Dental Content Engine
+# Dictacast
 
-A done-for-you content platform for luxury dental and aesthetic clinics in the USA.
+**You dictate. We cast.** A done-for-you content platform for health practices, launching with luxury dental and aesthetic clinics in the USA.
 
 The clinic pays **$2,500/month** and receives, inside this app, every month:
 **12 Instagram posts · 4 short videos · 1 patient newsletter · 1 performance report.**
@@ -79,7 +79,7 @@ This loads **Beverly Hills Smile Studio** with 12 posts, 4 videos, 1 newsletter 
 
 ### 4. Stripe
 
-1. *(Optional)* Create a product "Dental Content Engine" with a **$2,500/month** recurring price and put its ID in `STRIPE_PRICE_ID`.
+1. *(Optional)* Create a product "Dictacast" with a **$2,500/month** recurring price and put its ID in `STRIPE_PRICE_ID`.
 2. **Developers → Webhooks → Add endpoint**: `https://YOUR-DOMAIN/api/stripe/webhook`, with the events `checkout.session.completed`, `customer.subscription.updated` and `customer.subscription.deleted`. Copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
 3. **Settings → Billing → Customer portal**: turn on cancellation, so "cancel anytime" works from the dashboard's Billing button.
 
