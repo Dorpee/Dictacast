@@ -11,7 +11,8 @@ import { VoiceNotes } from "@/components/dashboard/VoiceNotes";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
 import { confirmCheckout, refreshBilling } from "@/lib/billing";
 import { getClientContent, getClientForUser } from "@/lib/repo";
-import { countSince, formatMonth, parseDay } from "@/lib/utils";
+import { PLAN } from "@/lib/env";
+import { countSince, formatMonth, parseDay, usd } from "@/lib/utils";
 
 export const metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
@@ -47,9 +48,9 @@ export default async function DashboardPage(props: { searchParams: Promise<{ wel
     <>
       <AppHeader showAdmin={admin} clinicName={client.clinic_name} />
       <main className="container-x space-y-16 py-10">
-        {searchParams.checkout === "success" && <p className="rounded-2xl bg-emerald-50 p-4 text-emerald-800">Payment confirmed. Welcome aboard! Your team is on it.</p>}
+        {searchParams.checkout === "success" && <p className="rounded-2xl bg-emerald-50 p-4 text-emerald-800">You&rsquo;re in! Your free month has started and your team is on it.</p>}
         {searchParams.welcome && <p className="rounded-2xl bg-gold-50 p-4">Welcome! Here is a month of sample content in your brand. Record your first voice note below to get your real content started.</p>}
-        {needsPayment && <SubscribeBanner status={client.status} />}
+        {needsPayment && <SubscribeBanner status={client.status} price={usd(PLAN.priceMonthlyUsd)} trialDays={PLAN.trialDays} />}
 
         {/* Hero summary + calendar */}
         <section id="calendar" className="grid scroll-mt-24 gap-10 lg:grid-cols-[1fr_380px]">

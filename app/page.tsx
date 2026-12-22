@@ -114,18 +114,20 @@ export default function Home() {
         <div className="container-x grid items-center gap-10 lg:grid-cols-2">
           <div>
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">One plan. Everything done for you.</h2>
-            <p className="mt-4 max-w-md text-white/70">No contracts, no setup fee. Cancel anytime from your dashboard.</p>
+            <p className="mt-4 max-w-md text-white/70">Try it free for a month. No contracts, no setup fee, no calls needed. Cancel anytime from your dashboard.</p>
           </div>
           <div className="rounded-4xl bg-white p-8 text-navy">
             <p className="text-sm font-semibold text-gold-600">{PLAN.name}</p>
             <p className="mt-2 flex items-baseline gap-2"><span className="text-5xl font-semibold">{usd(PLAN.priceMonthlyUsd)}</span><span className="text-muted">/ month</span></p>
+            <p className="mt-3 inline-block rounded-full bg-gold-50 px-3 py-1 text-sm font-semibold text-gold-600">First month free</p>
+            <p className="mt-2 text-sm text-muted">$0 today. We create your first month of content; you&rsquo;re billed only after {PLAN.trialDays} days. Cancel before and you pay nothing.</p>
             <ul className="mt-6 space-y-3 text-sm">
               {["12 Instagram posts with captions & hashtags", "4 edited short videos (Reels, TikTok, Shorts)", "1 patient newsletter, ready to send", "1 monthly performance report", "Your brand colors, logo and tone of voice", "Cancel anytime"].map((f) => (
                 <li key={f} className="flex gap-3"><span className="text-gold" aria-hidden="true">✓</span>{f}</li>
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/onboarding" className="btn-primary">Get started</Link>
+              <Link href="/onboarding" className="btn-primary">Start your free month</Link>
               <a href="#sample" className="btn-ghost">Try a free sample first</a>
             </div>
           </div>

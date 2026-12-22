@@ -38,5 +38,7 @@ export const PLAN = {
   id: "done_for_you_2500",
   name: "Done-For-You Content",
   priceMonthlyUsd: 2500,
+  /** Free first month: the card is saved at checkout and first charged after the trial. */
+  trialDays: 30,
   deliverables: { posts: 12, videos: 4, newsletters: 1, reports: 1 },
 };

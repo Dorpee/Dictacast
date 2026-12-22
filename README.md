@@ -79,6 +79,8 @@ This loads **Beverly Hills Smile Studio** with 12 posts, 4 videos, 1 newsletter 
 
 ### 4. Stripe
 
+New clinics get a free first month (`PLAN.trialDays` in `lib/env.ts`): the card is saved at checkout and first charged after the trial; a clinic that already had a subscription pays from day one.
+
 Only `STRIPE_SECRET_KEY` is required (start with the `sk_test_...` key, switch to `sk_live_...` when the Stripe account is activated). The rest is automatic:
 
 - The $2,500/month price is created inline at checkout (or set `STRIPE_PRICE_ID` to use your own Price).

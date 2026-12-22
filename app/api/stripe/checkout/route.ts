@@ -6,7 +6,8 @@ import { usableCustomerId } from "@/lib/billing";
 import { getStripe } from "@/lib/stripe";
 
 /**
- * POST /api/stripe/checkout — starts the $2,500/month subscription in Stripe Checkout.
+ * POST /api/stripe/checkout — starts the monthly subscription in Stripe Checkout,
+ * with a free first month (PLAN.trialDays) for clinics that never subscribed before.
  * Uses STRIPE_PRICE_ID when set; otherwise the price is created inline.
  * The success page confirms the session with Stripe and activates the clinic
  * (lib/billing.ts); the optional webhook does the same.
@@ -42,7 +43,11 @@ export const POST = route(async () => {
             },
           },
     ],
-    subscription_data: { metadata: { client_id: client.id } },
+    subscription_data: {
+      metadata: { client_id: client.id },
+      // One free month per clinic: a returning customer (already has a Stripe customer) pays from day one.
+      ...(customerId ? {} : { trial_period_days: PLAN.trialDays }),
+    },
     metadata: { client_id: client.id },
     allow_promotion_codes: true,
     success_url: `${env.siteUrl}/dashboard?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
