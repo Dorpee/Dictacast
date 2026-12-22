@@ -10,7 +10,7 @@
  */
 import { createBrowserSupabase } from "./supabase/browser";
 
-export type UploadPurpose = "logo" | "post_image" | "video" | "thumbnail" | "voice_note";
+export type UploadPurpose = "logo" | "post_image" | "video" | "clip" | "thumbnail" | "voice_note";
 
 export interface UploadResult {
   /** Public URL for public buckets (logos, content). */
@@ -24,12 +24,18 @@ const MAX_BYTES: Record<UploadPurpose, number> = {
   post_image: 15 * 1024 * 1024,
   thumbnail: 10 * 1024 * 1024,
   video: 500 * 1024 * 1024,
+  // Supabase's free plan stores files up to 50 MB: about a minute of 1080p phone video.
+  clip: 50 * 1024 * 1024,
   voice_note: 50 * 1024 * 1024,
 };
 
 export async function uploadFile(file: File, purpose: UploadPurpose, clientId?: string): Promise<UploadResult> {
   if (file.size > MAX_BYTES[purpose]) {
-    throw new Error(`File is too large (max ${Math.round(MAX_BYTES[purpose] / 1024 / 1024)} MB).`);
+    throw new Error(
+      purpose === "clip"
+        ? "This clip is over 50 MB. Record in 1080p (not 4K) and keep it under 60 seconds."
+        : `File is too large (max ${Math.round(MAX_BYTES[purpose] / 1024 / 1024)} MB).`,
+    );
   }
 
   const res = await fetch("/api/uploads", {

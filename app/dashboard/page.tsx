@@ -6,6 +6,7 @@ import { NewsletterPreview } from "@/components/dashboard/NewsletterPreview";
 import { PostGrid } from "@/components/dashboard/PostGrid";
 import { ReportCards } from "@/components/dashboard/ReportCards";
 import { SubscribeBanner } from "@/components/dashboard/SubscribeBanner";
+import { ClipUpload } from "@/components/dashboard/ClipUpload";
 import { VideoCard } from "@/components/dashboard/VideoCard";
 import { VoiceNotes } from "@/components/dashboard/VoiceNotes";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
@@ -83,6 +84,7 @@ export default async function DashboardPage(props: { searchParams: Promise<{ wel
 
         <section id="videos" className="scroll-mt-24">
           <h2 className="section-title mb-6">Short videos</h2>
+          <ClipUpload clientId={client.id} />
           <div className="grid gap-6 lg:grid-cols-2">
             {videos.map((v) => <VideoCard key={v.id} video={v} />)}
           </div>

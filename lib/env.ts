@@ -21,6 +21,7 @@ export const env = {
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",
   stripePriceId: process.env.STRIPE_PRICE_ID || "",
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
+  creatomateKey: process.env.CREATOMATE_API_KEY || "",
 };
 
 /**

@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { api } from "@/lib/api-client";
 import type { Video } from "@/lib/types";
@@ -56,7 +56,77 @@ function VideoEditor({ video, clientId, onPatch }: { video: Video; clientId: str
         <FileDrop purpose="video" clientId={clientId} accept={{ "video/*": [] }} label={video.video_url ? "Replace video ✓" : "Drop .mp4 or click"} onUploaded={(url) => url && onPatch({ video_url: url })} />
         <FileDrop purpose="thumbnail" clientId={clientId} accept={{ "image/*": [] }} label="Drop thumbnail or click" onUploaded={(url) => url && onPatch({ thumbnail_url: url })} />
       </div>
-      <button type="button" className="btn-primary btn-sm" onClick={() => onPatch({ title, script, duration_seconds: duration ? Number(duration) : null })}>Save video</button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className="btn-primary btn-sm" onClick={() => onPatch({ title, script, duration_seconds: duration ? Number(duration) : null })}>Save video</button>
+        {video.video_url && <ReelButton video={video} />}
+      </div>
     </div>
   );
 }
+
+const STEP: Record<string, string> = {
+  planned: "Queued…",
+  waiting: "Queued…",
+  transcribing: "Writing captions…",
+  rendering: "Editing the reel…",
+};
+
+/**
+ * "Make Reel": sends the raw clip to Creatomate (captions, hook title in brand color, logo)
+ * and polls until the finished reel is saved. The title above is used as the hook.
+ */
+function ReelButton({ video }: { video: Video }) {
+  const router = useRouter();
+  const [state, setState] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+
+  async function poll(renderId: string) {
+    try {
+      const res = await fetch(`/api/admin/videos/${video.id}/reel?renderId=${encodeURIComponent(renderId)}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not check the reel.");
+      if (data.status === "succeeded") {
+        setState(null);
+        router.refresh();
+        return;
+      }
+      if (data.status === "failed") throw new Error(data.error || "The reel failed.");
+      setState(STEP[data.status] ?? "Editing the reel…");
+      timer.current = setTimeout(() => poll(renderId), 5000);
+    } catch (e) {
+      setState(null);
+      setError((e as Error).message);
+    }
+  }
+
+  async function start() {
+    setError("");
+    setState("Starting…");
+    try {
+      const res = await fetch(`/api/admin/videos/${video.id}/reel`, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not start the reel.");
+      setUsage({ used: data.used, limit: data.limit });
+      poll(data.renderId);
+    } catch (e) {
+      setState(null);
+      setError((e as Error).message);
+    }
+  }
+
+  const redo = isReel(video.video_url);
+  return (
+    <div className="flex flex-col gap-1">
+      <button type="button" className="btn-ghost btn-sm" onClick={start} disabled={state !== null}>
+        {state ?? (redo ? "Redo reel" : "Make Reel")}
+      </button>
+      {usage && <p className="text-xs text-muted">{usage.used} of {usage.limit} reels this month</p>}
+      {error && <p className="text-xs text-red-600" role="alert">{error}</p>}
+    </div>
+  );
+}
+
+const isReel = (url: string | null) => Boolean(url && /\/reel\/\d{4}-\d{2}\//.test(url));

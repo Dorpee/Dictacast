@@ -9,10 +9,10 @@ import { safeFileName } from "@/lib/utils";
  * POST /api/uploads — returns a one-time signed URL so the browser can upload
  * straight to Supabase Storage. Who may upload what:
  *  - logo:        the signed-in dentist (own folder) or an admin
- *  - voice_note:  the clinic's dentist or an admin
+ *  - voice_note, clip: the clinic's dentist or an admin (clip = raw video for a Reel)
  *  - post_image, video, thumbnail: admins only
  */
-const BUCKET = { logo: "logos", voice_note: "voice-notes", post_image: "content", video: "content", thumbnail: "content" } as const;
+const BUCKET = { logo: "logos", voice_note: "voice-notes", post_image: "content", video: "content", clip: "content", thumbnail: "content" } as const;
 type Purpose = keyof typeof BUCKET;
 
 const ALLOWED_TYPES: Record<Purpose, RegExp> = {
@@ -20,6 +20,7 @@ const ALLOWED_TYPES: Record<Purpose, RegExp> = {
   post_image: /^image\//,
   thumbnail: /^image\//,
   video: /^video\//,
+  clip: /^video\//,
   voice_note: /^(audio\/|video\/mp4$|video\/webm$)/, // phones often label voice memos as video/mp4
 };
 
@@ -37,7 +38,7 @@ export const POST = route(async (req: Request) => {
   if (purpose === "post_image" || purpose === "video" || purpose === "thumbnail") {
     if (!isAdmin(user)) throw new HttpError(403, "Admins only.");
     folder = (await requireClientAccess(user, b.clientId)).id;
-  } else if (purpose === "voice_note") {
+  } else if (purpose === "voice_note" || purpose === "clip") {
     folder = (await requireClientAccess(user, b.clientId)).id;
   } else {
     // Logo: during onboarding the clinic may not exist yet, so use the user's own folder.
@@ -45,7 +46,8 @@ export const POST = route(async (req: Request) => {
   }
 
   const bucket = BUCKET[purpose];
-  const path = `${folder}/${purpose}/${Date.now()}-${safeFileName(b.fileName || "file")}`;
+  // Raw clips live next to the team's video uploads, where the reel editor looks for them.
+  const path = `${folder}/${purpose === "clip" ? "video" : purpose}/${Date.now()}-${safeFileName(b.fileName || "file")}`;
   const storage = createAdminSupabase().storage.from(bucket);
   const { data, error } = await storage.createSignedUploadUrl(path);
   if (error || !data) throw new Error(error?.message || "Could not create upload URL");
