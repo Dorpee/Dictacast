@@ -1,4 +1,5 @@
 import "server-only";
+import type Stripe from "stripe";
 import { updateClient } from "./repo";
 import { clientStatusFromSubscription, getStripe } from "./stripe";
 import type { Client } from "./types";
@@ -30,6 +31,28 @@ export async function confirmCheckout(client: Client, sessionId: string | undefi
   }
 }
 
+/** True when Stripe says the object does not exist (e.g. after switching Stripe accounts or test → live). */
+function isMissing(e: unknown): boolean {
+  return (e as Stripe.errors.StripeError | undefined)?.code === "resource_missing";
+}
+
+/**
+ * The clinic's Stripe customer id, or null when it no longer exists in the
+ * current Stripe account (the stale ids are then cleared).
+ */
+export async function usableCustomerId(client: Client): Promise<string | null> {
+  const stripe = getStripe();
+  if (!stripe || !client.stripe_customer_id) return null;
+  try {
+    const customer = await stripe.customers.retrieve(client.stripe_customer_id);
+    if (!customer.deleted) return customer.id;
+  } catch (e) {
+    if (!isMissing(e)) throw e;
+  }
+  await updateClient(client.id, { stripe_customer_id: null, stripe_subscription_id: null });
+  return null;
+}
+
 /** Re-reads the clinic's subscription (cancellations, failed payments) and saves any change. */
 export async function refreshBilling(client: Client): Promise<Client> {
   const stripe = getStripe();
@@ -39,6 +62,10 @@ export async function refreshBilling(client: Client): Promise<Client> {
     const status = clientStatusFromSubscription(sub.status);
     return status === client.status ? client : await updateClient(client.id, { status });
   } catch (e) {
+    if (isMissing(e)) {
+      // The subscription belongs to another Stripe account (or test mode): start over.
+      return await updateClient(client.id, { status: "pending_payment", stripe_customer_id: null, stripe_subscription_id: null });
+    }
     console.error("Could not refresh billing", e);
     return client;
   }

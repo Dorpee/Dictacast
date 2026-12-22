@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { env, isDemoMode, PLAN } from "@/lib/env";
 import { HttpError, requireClientAccess, requireUser, route } from "@/lib/guards";
 import { updateClient } from "@/lib/repo";
+import { usableCustomerId } from "@/lib/billing";
 import { getStripe } from "@/lib/stripe";
 
 /**
@@ -23,10 +24,11 @@ export const POST = route(async () => {
     throw new HttpError(503, "Payments are not configured yet (STRIPE_SECRET_KEY).");
   }
 
+  const customerId = await usableCustomerId(client);
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     client_reference_id: client.id,
-    ...(client.stripe_customer_id ? { customer: client.stripe_customer_id } : { customer_email: client.email }),
+    ...(customerId ? { customer: customerId } : { customer_email: client.email }),
     line_items: [
       env.stripePriceId
         ? { price: env.stripePriceId, quantity: 1 }
