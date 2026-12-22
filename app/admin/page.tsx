@@ -42,10 +42,11 @@ export default async function AdminPage() {
               {rows.map(({ c, ready, videos, notes }) => (
                 <tr key={c.id} className="border-b border-line last:border-0">
                   <td className="p-4">
-                    <div className="flex items-center gap-3">
+                    {/* The whole clinic cell opens the clinic (the Manage button can be off-screen on phones). */}
+                    <Link href={`/admin/${c.id}`} className="group flex items-center gap-3">
                       <span className="h-8 w-8 shrink-0 rounded-lg" style={{ background: `linear-gradient(135deg, ${c.brand_color} 60%, ${c.accent_color} 60%)` }} aria-hidden="true" />
-                      <div><p className="font-semibold">{c.clinic_name}</p><p className="text-xs text-muted">{c.email}{c.city ? ` · ${c.city}` : ""}</p></div>
-                    </div>
+                      <div><p className="font-semibold group-hover:underline">{c.clinic_name}</p><p className="text-xs text-muted">{c.email}{c.city ? ` · ${c.city}` : ""}</p></div>
+                    </Link>
                   </td>
                   <td className="p-4"><StatusBadge status={c.status} /></td>
                   <td className="p-4">{ready} / 12</td>
