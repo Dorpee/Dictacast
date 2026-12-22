@@ -16,8 +16,8 @@ export const env = {
     .filter(Boolean),
   demoClientEmail: (process.env.DEMO_CLIENT_EMAIL || "demo@example.com").toLowerCase(),
   openaiKey: process.env.OPENAI_API_KEY || "",
-  openaiModel: process.env.OPENAI_MODEL || "gpt-4o-mini",
-  openaiTranscribeModel: process.env.OPENAI_TRANSCRIBE_MODEL || "whisper-1",
+  openaiModel: process.env.OPENAI_MODEL || "", // empty: pick automatically (lib/ai.ts)
+  openaiTranscribeModel: process.env.OPENAI_TRANSCRIBE_MODEL || "",
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",
   stripePriceId: process.env.STRIPE_PRICE_ID || "",
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",

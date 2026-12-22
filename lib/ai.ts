@@ -12,6 +12,42 @@ import { parseHashtags } from "./utils";
 
 const openai = () => (env.openaiKey ? new OpenAI({ apiKey: env.openaiKey }) : null);
 
+/**
+ * Models are tried in order until one works, so a model being retired by
+ * OpenAI never breaks the app. OPENAI_MODEL / OPENAI_TRANSCRIBE_MODEL, when set,
+ * are tried first. The first model that answers is remembered.
+ */
+const TEXT_MODELS = ["gpt-6-luna", "gpt-5-mini", "gpt-4.1-mini", "gpt-4o-mini"];
+const TRANSCRIBE_MODELS = ["gpt-transcribe", "gpt-4o-mini-transcribe", "gpt-4o-transcribe", "whisper-1"];
+const working: { text?: string; transcribe?: string } = {};
+
+/** True when the error means "this model can't be used here" (retired, unknown, no access). */
+function isModelUnavailable(e: unknown): boolean {
+  const err = e as { status?: number; code?: string; message?: string };
+  if (err?.code === "model_not_found") return true;
+  if (err?.status === 404) return true;
+  return (err?.status === 400 || err?.status === 403) && /model/i.test(err?.message || "");
+}
+
+async function withModel<T>(kind: "text" | "transcribe", run: (model: string) => Promise<T>): Promise<T> {
+  const preferred = kind === "text" ? env.openaiModel : env.openaiTranscribeModel;
+  const list = [working[kind], preferred, ...(kind === "text" ? TEXT_MODELS : TRANSCRIBE_MODELS)].filter(
+    (m, i, all): m is string => Boolean(m) && all.indexOf(m) === i,
+  );
+  let lastError: unknown;
+  for (const model of list) {
+    try {
+      const result = await run(model);
+      working[kind] = model;
+      return result;
+    } catch (e) {
+      if (!isModelUnavailable(e)) throw e;
+      lastError = e;
+    }
+  }
+  throw lastError ?? new Error("No OpenAI model available.");
+}
+
 const BRAND_RULES = `You write Instagram content for luxury dental and aesthetic clinics in the USA.
 Tone: warm, confident, premium, never pushy. Short sentences. American English.
 Never invent patient stories, reviews, results, prices or medical claims that are not in the source.
@@ -22,9 +58,8 @@ export async function generateCaptions(transcription: string, client: Client): P
   const ai = openai();
   if (!ai) return { captions: simulateCaptions(transcription, client), source: "simulated" };
 
-  const res = await ai.chat.completions.create({
-    model: env.openaiModel,
-    temperature: 0.8,
+  const res = await withModel("text", (model) => ai.chat.completions.create({
+    model,
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: BRAND_RULES },
@@ -38,7 +73,7 @@ Write 3 different Instagram posts based only on the voice note: one educational,
 Return JSON: {"captions":[{"title":"short title for the image, max 6 words","caption":"caption, 60-120 words, line breaks allowed","hashtags":["8 relevant hashtags without spaces"]}]}`,
       },
     ],
-  });
+  }));
 
   const parsed = JSON.parse(res.choices[0]?.message?.content || "{}") as { captions?: GeneratedCaption[] };
   const captions = (parsed.captions || []).slice(0, 3).map((c) => ({
@@ -67,9 +102,8 @@ export async function generateNewsletter(client: Client, transcriptions: string[
       ctaText: "Book my visit",
     };
   } else {
-    const res = await ai.chat.completions.create({
-      model: env.openaiModel,
-      temperature: 0.7,
+    const res = await withModel("text", (model) => ai.chat.completions.create({
+      model,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: BRAND_RULES + " Now you write a short monthly e-mail newsletter for the clinic's existing patients, to bring them back." },
@@ -80,7 +114,7 @@ export async function generateNewsletter(client: Client, transcriptions: string[
 Return JSON: {"subject":"max 8 words","greeting":"1-2 sentences","sections":[{"heading":"max 5 words","body":"40-70 words"}],"ctaText":"max 4 words"}. Use exactly 3 sections: one news or offer from the notes, one tip, one reason to book.`,
         },
       ],
-    });
+    }));
     draft = JSON.parse(res.choices[0]?.message?.content || "{}");
   }
 
@@ -102,7 +136,7 @@ export async function transcribeAudio(audio: Blob, fileName: string): Promise<st
   const ai = openai();
   if (!ai) return null;
   const file = await toFile(audio, fileName);
-  const res = await ai.audio.transcriptions.create({ file, model: env.openaiTranscribeModel });
+  const res = await withModel("transcribe", (model) => ai.audio.transcriptions.create({ file, model }));
   return res.text?.trim() || null;
 }
 

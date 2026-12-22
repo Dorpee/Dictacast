@@ -91,11 +91,11 @@ Only `STRIPE_SECRET_KEY` is required (start with the `sk_test_...` key, switch t
 
 With `OPENAI_API_KEY` set:
 
-- **voice notes are transcribed** automatically on upload (`OPENAI_TRANSCRIBE_MODEL`, default `whisper-1`);
+- **voice notes are transcribed** automatically on upload (models are picked automatically, see below);
 - **Generate Content with AI** writes 3 captions from a voice note;
 - **Generate with AI** in the newsletter editor drafts the e-mail from the month's voice notes.
 
-Change the text model with `OPENAI_MODEL` (default `gpt-4o-mini`). The prompts in `lib/ai.ts` forbid invented patient stories, reviews, results and medical claims. Still, have a person review every caption before it goes out.
+Models are tried in order until one answers (`TEXT_MODELS` and `TRANSCRIBE_MODELS` in `lib/ai.ts`), so a model retired by OpenAI does not break the app. Force one with `OPENAI_MODEL` / `OPENAI_TRANSCRIBE_MODEL`. The prompts in `lib/ai.ts` forbid invented patient stories, reviews, results and medical claims. Still, have a person review every caption before it goes out.
 
 ### 6. Deploy to Vercel
 
