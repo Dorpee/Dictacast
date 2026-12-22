@@ -1,3 +1,4 @@
+import { PLAN } from "@/lib/env";
 import type { Post, Video } from "@/lib/types";
 
 /** Monthly report: delivery counts, engagement estimate and top post. */
@@ -11,7 +12,7 @@ export function ReportCards({ posts, videos }: { posts: Post[]; videos: Video[] 
 
   const stats = [
     { label: "Posts delivered", value: `${delivered} / 12` },
-    { label: "Videos delivered", value: `${videosDelivered} / 4` },
+    { label: "Videos delivered", value: `${videosDelivered} / ${PLAN.deliverables.videos}` },
     { label: "Engagement estimate", value: posted.length ? fmt(engagement) : "—", hint: "Likes, comments and saves on published posts" },
   ];
 

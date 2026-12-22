@@ -2,8 +2,8 @@
 
 **You dictate. We cast.** A done-for-you content platform for health practices, launching with luxury dental and aesthetic clinics in the USA.
 
-The clinic pays **$2,500/month** and receives, inside this app, every month:
-**12 Instagram posts · 4 short videos · 1 patient newsletter · 1 performance report.**
+The clinic pays **$1,500/month (founding rate; regular $2,500)** and receives, inside this app, every month:
+**12 Instagram posts · 8 short videos · 1 patient newsletter · 1 performance report.**
 The dentist only sends **2 voice notes a week**.
 
 Built with Next.js 16 (App Router) · TypeScript · Tailwind CSS · Supabase (Auth, Postgres, Storage) · Stripe · OpenAI.
@@ -62,7 +62,7 @@ cp .env.example .env.local
 | `OPENAI_API_KEY` | `OPENAI_API_KEY` | platform.openai.com → API keys |
 | `STRIPE_SECRET_KEY` | `STRIPE_KEY` | Stripe → Developers → API keys |
 | `STRIPE_WEBHOOK_SECRET` | | optional: Stripe → Developers → Webhooks (step 4) |
-| `STRIPE_PRICE_ID` | optional | a $2,500/month recurring price. Empty = created inline at checkout |
+| `STRIPE_PRICE_ID` | optional | a monthly recurring price (founding rate $1,500). Empty = created inline at checkout |
 | `ADMIN_EMAILS` | | comma-separated e-mails that can open `/admin` |
 | `DEMO_CLIENT_EMAIL` | | e-mail that owns the seeded demo clinic |
 | `NEXT_PUBLIC_SITE_URL` | | e.g. `https://app.yourdomain.com` |
@@ -79,11 +79,9 @@ This loads **Beverly Hills Smile Studio** with 12 posts, 4 videos, 1 newsletter 
 
 ### 4. Stripe
 
-New clinics get a free first month (`PLAN.trialDays` in `lib/env.ts`): the card is saved at checkout and first charged after the trial; a clinic that already had a subscription pays from day one.
-
 Only `STRIPE_SECRET_KEY` is required (start with the `sk_test_...` key, switch to `sk_live_...` when the Stripe account is activated). The rest is automatic:
 
-- The $2,500/month price is created inline at checkout (or set `STRIPE_PRICE_ID` to use your own Price).
+- The monthly price (`PLAN.priceMonthlyUsd`, $1,500 founding rate) is created inline at checkout (or set `STRIPE_PRICE_ID` to use your own Price).
 - After checkout, the dashboard confirms the session with Stripe and activates the clinic; every dashboard load re-reads the subscription, so cancellations and failed payments show up without a webhook (`lib/billing.ts`).
 - The Customer Portal configuration (update card, invoices, cancel anytime) is created on first use.
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PLAN } from "@/lib/env";
 import { redirect } from "next/navigation";
 import { AddClientForm } from "@/components/admin/AddClientForm";
 import { AppHeader } from "@/components/AppHeader";
@@ -50,7 +51,7 @@ export default async function AdminPage() {
                   </td>
                   <td className="p-4"><StatusBadge status={c.status} /></td>
                   <td className="p-4">{ready} / 12</td>
-                  <td className="p-4">{videos} / 4</td>
+                  <td className="p-4">{videos} / {PLAN.deliverables.videos}</td>
                   <td className="p-4">{notes}</td>
                   <td className="p-4 text-right"><Link href={`/admin/${c.id}`} className="btn-ghost btn-sm">Manage</Link></td>
                 </tr>

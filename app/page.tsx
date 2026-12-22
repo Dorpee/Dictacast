@@ -21,7 +21,7 @@ const GRID = [
 
 const DELIVERABLES = [
   { n: 12, title: "Instagram posts", text: "On-brand artwork, ready-to-post captions with a booking CTA, hashtags and the best time to post." },
-  { n: 4, title: "Short videos", text: "Reels, TikTok and Shorts of 30–60 seconds, edited and captioned from your clips or voice." },
+  { n: 8, title: "Short videos", text: "Reels, TikTok and Shorts of 30–60 seconds, edited and captioned from your clips or voice." },
   { n: 1, title: "Patient newsletter", text: "A monthly e-mail with an offer, a tip and clinic news that brings patients back." },
   { n: 1, title: "Performance report", text: "What we published, what performed best and what we will do next month." },
 ];
@@ -53,7 +53,7 @@ export default function Home() {
             We create all your clinic content. You just record 2 voice notes a week.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted">
-            12 Instagram posts, 4 short videos, a patient newsletter and a performance report every month. Done for you, in your brand, delivered in one simple dashboard.
+            12 Instagram posts, 8 short videos, a patient newsletter and a performance report every month. Done for you, in your brand, delivered in one simple dashboard.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#sample" className="btn-gold">Book a Free Sample Post</a>
@@ -114,20 +114,24 @@ export default function Home() {
         <div className="container-x grid items-center gap-10 lg:grid-cols-2">
           <div>
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">One plan. Everything done for you.</h2>
-            <p className="mt-4 max-w-md text-white/70">Try it free for a month. No contracts, no setup fee, no calls needed. Cancel anytime from your dashboard.</p>
+            <p className="mt-4 max-w-md text-white/70">No contracts, no setup fee, no calls needed. Cancel anytime from your dashboard.</p>
           </div>
           <div className="rounded-4xl bg-white p-8 text-navy">
             <p className="text-sm font-semibold text-gold-600">{PLAN.name}</p>
-            <p className="mt-2 flex items-baseline gap-2"><span className="text-5xl font-semibold">{usd(PLAN.priceMonthlyUsd)}</span><span className="text-muted">/ month</span></p>
-            <p className="mt-3 inline-block rounded-full bg-gold-50 px-3 py-1 text-sm font-semibold text-gold-600">First month free</p>
-            <p className="mt-2 text-sm text-muted">$0 today. We create your first month of content; you&rsquo;re billed only after {PLAN.trialDays} days. Cancel before and you pay nothing.</p>
+            <p className="mt-2 flex items-baseline gap-3">
+              <span className="text-5xl font-semibold">{usd(PLAN.priceMonthlyUsd)}</span>
+              <span className="text-muted">/ month</span>
+              <s className="text-lg text-muted" aria-label={`Regular price ${usd(PLAN.regularPriceMonthlyUsd)}`}>{usd(PLAN.regularPriceMonthlyUsd)}</s>
+            </p>
+            <p className="mt-3 inline-block rounded-full bg-gold-50 px-3 py-1 text-sm font-semibold text-gold-600">Founding rate · limited spots</p>
+            <p className="mt-2 text-sm text-muted">A full content agency typically costs $5,000 to $8,000 a month.</p>
             <ul className="mt-6 space-y-3 text-sm">
-              {["12 Instagram posts with captions & hashtags", "4 edited short videos (Reels, TikTok, Shorts)", "1 patient newsletter, ready to send", "1 monthly performance report", "Your brand colors, logo and tone of voice", "Cancel anytime"].map((f) => (
+              {["12 Instagram posts with captions & hashtags", "8 edited short videos (Reels, TikTok, Shorts)", "1 patient newsletter, ready to send", "1 monthly performance report", "Your brand colors, logo and tone of voice", "Cancel anytime"].map((f) => (
                 <li key={f} className="flex gap-3"><span className="text-gold" aria-hidden="true">✓</span>{f}</li>
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/onboarding" className="btn-primary">Start your free month</Link>
+              <Link href="/onboarding" className="btn-primary">Get started</Link>
               <a href="#sample" className="btn-ghost">Try a free sample first</a>
             </div>
           </div>

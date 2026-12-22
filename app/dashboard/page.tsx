@@ -42,15 +42,16 @@ export default async function DashboardPage(props: { searchParams: Promise<{ wel
   const ready = posts.filter((p) => p.status !== "draft").length + videos.filter((v) => v.status !== "draft").length + (newsletter && newsletter.status !== "draft" ? 1 : 0);
   // Voice notes from the last 7 days count toward this week's goal of 2.
   const notesThisWeek = countSince(voiceNotes, 7);
+  const total = PLAN.deliverables.posts + PLAN.deliverables.videos + PLAN.deliverables.newsletters;
   const needsPayment = client.status === "pending_payment" || client.status === "past_due" || client.status === "onboarding";
 
   return (
     <>
       <AppHeader showAdmin={admin} clinicName={client.clinic_name} />
       <main className="container-x space-y-16 py-10">
-        {searchParams.checkout === "success" && <p className="rounded-2xl bg-emerald-50 p-4 text-emerald-800">You&rsquo;re in! Your free month has started and your team is on it.</p>}
+        {searchParams.checkout === "success" && <p className="rounded-2xl bg-emerald-50 p-4 text-emerald-800">Payment confirmed. Welcome aboard! Your team is on it.</p>}
         {searchParams.welcome && <p className="rounded-2xl bg-gold-50 p-4">Welcome! Here is a month of sample content in your brand. Record your first voice note below to get your real content started.</p>}
-        {needsPayment && <SubscribeBanner status={client.status} price={usd(PLAN.priceMonthlyUsd)} trialDays={PLAN.trialDays} />}
+        {needsPayment && <SubscribeBanner status={client.status} price={usd(PLAN.priceMonthlyUsd)} />}
 
         {/* Hero summary + calendar */}
         <section id="calendar" className="grid scroll-mt-24 gap-10 lg:grid-cols-[1fr_380px]">
@@ -62,8 +63,8 @@ export default async function DashboardPage(props: { searchParams: Promise<{ wel
               )}
               <p className="text-sm font-medium text-gold-600">{formatMonth(month)}</p>
             </div>
-            <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">{ready} of 17 pieces ready</h1>
-            <p className="mt-3 max-w-lg text-muted">12 posts, 4 videos and your patient newsletter for {client.clinic_name}. Download, copy and post. Everything is in your brand.</p>
+            <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">{ready} of {total} pieces ready</h1>
+            <p className="mt-3 max-w-lg text-muted">{PLAN.deliverables.posts} posts, {PLAN.deliverables.videos} videos and your patient newsletter for {client.clinic_name}. Download, copy and post. Everything is in your brand.</p>
             <nav className="mt-8 flex flex-wrap gap-2" aria-label="Sections">
               {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="rounded-full border border-line px-4 py-2 text-sm font-medium hover:border-navy">{label}</a>)}
               {client.stripe_customer_id && <BillingButton />}

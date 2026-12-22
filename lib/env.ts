@@ -35,10 +35,11 @@ export const isDemoMode = !isSupabaseConfigured;
 
 /** Plan constants */
 export const PLAN = {
-  id: "done_for_you_2500",
+  id: "done_for_you",
   name: "Done-For-You Content",
-  priceMonthlyUsd: 2500,
-  /** Free first month: the card is saved at checkout and first charged after the trial. */
-  trialDays: 30,
-  deliverables: { posts: 12, videos: 4, newsletters: 1, reports: 1 },
+  /** Founding rate charged at checkout. */
+  priceMonthlyUsd: 1500,
+  /** Regular price, shown crossed out next to the founding rate. */
+  regularPriceMonthlyUsd: 2500,
+  deliverables: { posts: 12, videos: 8, newsletters: 1, reports: 1 },
 };
