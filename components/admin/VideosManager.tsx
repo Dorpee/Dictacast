@@ -3,11 +3,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { api } from "@/lib/api-client";
+import { prepareReel, type ReelSession } from "@/lib/reel-browser";
+import { isReelUrl, rawClipName, rawClipUrl } from "@/lib/reel-paths";
+import { uploadFile } from "@/lib/upload-client";
 import type { Video } from "@/lib/types";
 import { FileDrop } from "./FileDrop";
 
 /** Upload edited videos and thumbnails, edit scripts, set status. */
-export function VideosManager({ clientId, videos }: { clientId: string; videos: Video[] }) {
+type Style = { brand: string; accent: string; logoUrl: string | null };
+
+export function VideosManager({ clientId, videos, reelStyle, creatomate }: { clientId: string; videos: Video[]; reelStyle: Style; creatomate: boolean }) {
   const router = useRouter();
   const [error, setError] = useState("");
 
@@ -30,13 +35,13 @@ export function VideosManager({ clientId, videos }: { clientId: string; videos: 
       <button type="button" className="btn-primary btn-sm mb-4" onClick={add}>Add video</button>
       {error && <p className="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
       <div className="grid gap-4 lg:grid-cols-2">
-        {videos.map((v) => <VideoEditor key={v.id} video={v} clientId={clientId} onPatch={(b) => patch(v.id, b)} />)}
+        {videos.map((v) => <VideoEditor key={v.id} video={v} clientId={clientId} reelStyle={reelStyle} creatomate={creatomate} onPatch={(b) => patch(v.id, b)} />)}
       </div>
     </div>
   );
 }
 
-function VideoEditor({ video, clientId, onPatch }: { video: Video; clientId: string; onPatch: (b: Partial<Video>) => void }) {
+function VideoEditor({ video, clientId, reelStyle, creatomate, onPatch }: { video: Video; clientId: string; reelStyle: Style; creatomate: boolean; onPatch: (b: Partial<Video>) => void }) {
   const [title, setTitle] = useState(video.title);
   const [script, setScript] = useState(video.script);
   const [duration, setDuration] = useState(video.duration_seconds?.toString() ?? "");
@@ -58,8 +63,9 @@ function VideoEditor({ video, clientId, onPatch }: { video: Video; clientId: str
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className="btn-primary btn-sm" onClick={() => onPatch({ title, script, duration_seconds: duration ? Number(duration) : null })}>Save video</button>
-        {video.video_url && <ReelButton video={video} />}
+        {video.video_url && creatomate && <ReelButton video={video} />}
       </div>
+      {video.video_url && !creatomate && <BrowserReel video={video} clientId={clientId} hook={title} style={reelStyle} />}
     </div>
   );
 }
@@ -117,7 +123,7 @@ function ReelButton({ video }: { video: Video }) {
     }
   }
 
-  const redo = isReel(video.video_url);
+  const redo = isReelUrl(video.video_url);
   return (
     <div className="flex flex-col gap-1">
       <button type="button" className="btn-ghost btn-sm" onClick={start} disabled={state !== null}>
@@ -129,4 +135,80 @@ function ReelButton({ video }: { video: Video }) {
   );
 }
 
-const isReel = (url: string | null) => Boolean(url && /\/reel\/\d{4}-\d{2}\//.test(url));
+/**
+ * "Make Reel" without a render service: the browser plays the clip once onto a canvas with
+ * captions, the hook title and the logo, records it, and uploads the finished reel.
+ */
+function BrowserReel({ video, clientId, hook, style }: { video: Video; clientId: string; hook: string; style: Style }) {
+  const router = useRouter();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const session = useRef<ReelSession | null>(null);
+  const [phase, setPhase] = useState<"idle" | "preparing" | "ready" | "recording" | "saving">("idle");
+  const [step, setStep] = useState("");
+  const [progress, setProgress] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+  const [error, setError] = useState("");
+  useEffect(() => () => session.current?.dispose(), []);
+
+  const clipUrl = video.video_url ? rawClipUrl(video.video_url) : "";
+
+  async function prepare() {
+    setError("");
+    setPhase("preparing");
+    try {
+      session.current?.dispose();
+      session.current = await prepareReel({ videoId: video.id, clipUrl, style: { hook, brand: style.brand, accent: style.accent, logoUrl: style.logoUrl }, onStep: setStep });
+      setSeconds(Math.round(session.current.duration));
+      setPhase("ready");
+    } catch (e) {
+      setPhase("idle");
+      setError((e as Error).message);
+    }
+  }
+
+  async function record() {
+    const s = session.current;
+    if (!s || !canvas.current) return;
+    setError("");
+    setPhase("recording");
+    try {
+      const result = await s.record(canvas.current, setProgress); // started by this tap
+      setPhase("saving");
+      const ext = result.type.includes("webm") ? "webm" : "mp4";
+      const { url } = await uploadFile(new File([result.video], `${rawClipName(clipUrl)}.${ext}`, { type: result.type }), "reel", clientId);
+      // The server names the reel after the raw clip; fileName above only carries that name.
+      let thumb: string | null = null;
+      if (result.thumbnail) thumb = (await uploadFile(new File([result.thumbnail], "reel-thumb.jpg", { type: "image/jpeg" }), "thumbnail", clientId)).url;
+      await api(`/api/admin/videos/${video.id}`, "PATCH", { video_url: url, thumbnail_url: thumb ?? video.thumbnail_url, duration_seconds: result.duration, status: "ready" });
+      s.dispose();
+      session.current = null;
+      setPhase("idle");
+      router.refresh();
+    } catch (e) {
+      s.dispose();
+      session.current = null;
+      setPhase("idle");
+      setError((e as Error).message);
+    }
+  }
+
+  const redo = isReelUrl(video.video_url);
+  return (
+    <div className="space-y-3 rounded-2xl bg-mist p-4">
+      <canvas ref={canvas} className={phase === "recording" || phase === "saving" ? "mx-auto block aspect-[9/16] w-40 rounded-xl bg-black" : "hidden"} aria-label="Reel preview" />
+      {phase === "idle" && <button type="button" className="btn-gold btn-sm" onClick={prepare}>{redo ? "Redo reel" : "Make Reel"}</button>}
+      {phase === "preparing" && <p className="text-sm font-medium">{step || "Preparing…"}</p>}
+      {phase === "ready" && (
+        <div className="space-y-2">
+          <button type="button" className="btn-gold btn-sm" onClick={record}>Record reel ({seconds} s)</button>
+          <p className="text-xs text-muted">Keep this screen open and the phone unlocked until it finishes.</p>
+        </div>
+      )}
+      {phase === "recording" && <p className="text-sm font-medium">Recording… {Math.round(progress * 100)}%</p>}
+      {phase === "saving" && <p className="text-sm font-medium">Saving the reel…</p>}
+      {error && <p className="text-xs text-red-600" role="alert">{error}</p>}
+      {phase === "idle" && <p className="text-xs text-muted">The title above is the hook shown in the first seconds. Captions come from the speech.</p>}
+    </div>
+  );
+}
+

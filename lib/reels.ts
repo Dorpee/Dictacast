@@ -11,7 +11,9 @@
  * the Creatomate credit bill predictable.
  */
 import { env, PLAN } from "./env";
+export { isReelUrl, rawClipUrl } from "./reel-paths";
 import { HttpError } from "./guards";
+import { rawClipName } from "./reel-paths";
 import { createAdminSupabase } from "./supabase/server";
 import type { Client } from "./types";
 
@@ -35,21 +37,16 @@ export interface RenderState {
 
 const monthKey = (d = new Date()) => d.toISOString().slice(0, 7); // "2026-12"
 
-/** Finished reels are stored as {client}/reel/{month}/{raw file name}~{timestamp}.mp4 */
-const REEL_URL = /^(.*\/)reel\/\d{4}-\d{2}\/(.+)~\d+\.mp4$/;
+/** Storage path for a new reel made from the raw clip stored as `rawName` (see lib/reel-paths.ts). */
+export const reelPath = (clientId: string, rawName: string, ext: "mp4" | "webm" = "mp4") =>
+  `${clientId}/reel/${monthKey()}/${rawName}~${Date.now()}.${ext}`;
 
-/** The raw clip behind a video URL: a finished reel points back to its original upload. */
-export function rawClipUrl(videoUrl: string) {
-  const m = videoUrl.match(REEL_URL);
-  return m ? `${m[1]}video/${m[2]}` : videoUrl;
-}
-export const isReelUrl = (url: string | null) => Boolean(url && REEL_URL.test(url));
 
 /** Reels rendered for a clinic this month (counted from the stored files). */
 export async function reelsThisMonth(clientId: string) {
   const { data, error } = await createAdminSupabase().storage.from(BUCKET).list(`${clientId}/reel/${monthKey()}`, { limit: 1000 });
   if (error) throw new Error(error.message);
-  return (data ?? []).filter((f) => f.name.endsWith(".mp4")).length;
+  return (data ?? []).filter((f) => /\.(mp4|webm)$/.test(f.name)).length;
 }
 
 const hex = (c: string | null | undefined, fallback: string) => (c && /^#[0-9a-f]{6}$/i.test(c) ? c : fallback);
@@ -144,7 +141,7 @@ export const getRender = (id: string) => call(`${API}/${encodeURIComponent(id)}`
 export async function storeReel(clientId: string, rawUrl: string, render: RenderState) {
   if (!render.url) throw new Error("The render has no output file.");
   const storage = createAdminSupabase().storage.from(BUCKET);
-  const base = decodeURIComponent(rawUrl.split("/").pop() || "clip").replace(/[^\w.-]+/g, "-");
+  const base = rawClipName(rawUrl).replace(/[^\w.-]+/g, "-");
   const stamp = Date.now();
 
   async function copy(from: string, path: string, contentType: string) {
@@ -155,7 +152,7 @@ export async function storeReel(clientId: string, rawUrl: string, render: Render
     return storage.getPublicUrl(path).data.publicUrl;
   }
 
-  const videoUrl = await copy(render.url, `${clientId}/reel/${monthKey()}/${base}~${stamp}.mp4`, "video/mp4");
+  const videoUrl = await copy(render.url, reelPath(clientId, base), "video/mp4");
   const thumbnailUrl = render.snapshot_url ? await copy(render.snapshot_url, `${clientId}/thumbnail/reel-${stamp}.jpg`, "image/jpeg").catch(() => null) : null;
   return { videoUrl, thumbnailUrl };
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
 import { isDemoMode } from "@/lib/env";
 import { HttpError, readJson, requireClientAccess, requireUser, route } from "@/lib/guards";
+import { MAX_REELS_PER_MONTH, reelPath, reelsThisMonth } from "@/lib/reels";
 import { createAdminSupabase } from "@/lib/supabase/server";
 import { safeFileName } from "@/lib/utils";
 
@@ -11,8 +12,9 @@ import { safeFileName } from "@/lib/utils";
  *  - logo:        the signed-in dentist (own folder) or an admin
  *  - voice_note, clip: the clinic's dentist or an admin (clip = raw video for a Reel)
  *  - post_image, video, thumbnail: admins only
+ *  - reel: admins only; a reel edited in the browser, stored where lib/reels.ts counts it
  */
-const BUCKET = { logo: "logos", voice_note: "voice-notes", post_image: "content", video: "content", clip: "content", thumbnail: "content" } as const;
+const BUCKET = { logo: "logos", voice_note: "voice-notes", post_image: "content", video: "content", clip: "content", reel: "content", thumbnail: "content" } as const;
 type Purpose = keyof typeof BUCKET;
 
 const ALLOWED_TYPES: Record<Purpose, RegExp> = {
@@ -21,6 +23,7 @@ const ALLOWED_TYPES: Record<Purpose, RegExp> = {
   thumbnail: /^image\//,
   video: /^video\//,
   clip: /^video\//,
+  reel: /^video\//,
   voice_note: /^(audio\/|video\/mp4$|video\/webm$)/, // phones often label voice memos as video/mp4
 };
 
@@ -35,7 +38,7 @@ export const POST = route(async (req: Request) => {
   if (!ALLOWED_TYPES[purpose].test(String(b.contentType || ""))) throw new HttpError(400, "This file type is not allowed here.");
 
   let folder: string;
-  if (purpose === "post_image" || purpose === "video" || purpose === "thumbnail") {
+  if (purpose === "post_image" || purpose === "video" || purpose === "thumbnail" || purpose === "reel") {
     if (!isAdmin(user)) throw new HttpError(403, "Admins only.");
     folder = (await requireClientAccess(user, b.clientId)).id;
   } else if (purpose === "voice_note" || purpose === "clip") {
@@ -46,8 +49,17 @@ export const POST = route(async (req: Request) => {
   }
 
   const bucket = BUCKET[purpose];
-  // Raw clips live next to the team's video uploads, where the reel editor looks for them.
-  const path = `${folder}/${purpose === "clip" ? "video" : purpose}/${Date.now()}-${safeFileName(b.fileName || "file")}`;
+  let path: string;
+  if (purpose === "reel") {
+    // fileName is the raw clip's stored name: the reel keeps it so "Redo reel" finds the original.
+    if ((await reelsThisMonth(folder)) >= MAX_REELS_PER_MONTH) {
+      throw new HttpError(429, `This clinic already used its ${MAX_REELS_PER_MONTH} reels this month.`);
+    }
+    path = reelPath(folder, safeFileName(b.fileName || "clip"), /webm/.test(String(b.contentType)) ? "webm" : "mp4");
+  } else {
+    // Raw clips live next to the team's video uploads, where the reel editor looks for them.
+    path = `${folder}/${purpose === "clip" ? "video" : purpose}/${Date.now()}-${safeFileName(b.fileName || "file")}`;
+  }
   const storage = createAdminSupabase().storage.from(bucket);
   const { data, error } = await storage.createSignedUploadUrl(path);
   if (error || !data) throw new Error(error?.message || "Could not create upload URL");

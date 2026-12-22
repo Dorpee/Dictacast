@@ -9,6 +9,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
 import { refreshBilling } from "@/lib/billing";
+import { reelsEnabled } from "@/lib/reels";
 import { getClient, getClientContent } from "@/lib/repo";
 import { formatDateTime } from "@/lib/utils";
 
@@ -63,7 +64,7 @@ export default async function ManageClientPage(props: { params: Promise<{ client
         </section>
 
         <section id="posts" className="scroll-mt-24"><h2 className="section-title mb-4">Posts ({posts.length})</h2><PostsManager clientId={client.id} posts={posts} /></section>
-        <section id="videos" className="scroll-mt-24"><h2 className="section-title mb-4">Videos ({videos.length})</h2><VideosManager clientId={client.id} videos={videos} /></section>
+        <section id="videos" className="scroll-mt-24"><h2 className="section-title mb-4">Videos ({videos.length})</h2><VideosManager clientId={client.id} videos={videos} reelStyle={{ brand: client.brand_color, accent: client.accent_color, logoUrl: client.logo_url }} creatomate={reelsEnabled()} /></section>
         <section id="newsletter" className="scroll-mt-24 pb-10"><h2 className="section-title mb-4">Newsletter</h2><NewsletterEditor clientId={client.id} newsletter={newsletter} /></section>
       </main>
     </>

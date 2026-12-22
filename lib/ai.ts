@@ -180,3 +180,44 @@ function simulateCaptions(transcription: string, client: Client): GeneratedCapti
     },
   ];
 }
+
+export interface TimedWord {
+  word: string;
+  start: number;
+  end: number;
+}
+
+/**
+ * Word-level timings for Reel captions. whisper-1 returns real timestamps; if it is not
+ * available, the plain transcript is spread over the clip by word length (close enough
+ * for short talking-head clips). Returns null without an OpenAI key.
+ */
+export async function transcribeWords(audio: Blob, durationSeconds: number): Promise<{ words: TimedWord[]; timed: boolean } | null> {
+  const ai = openai();
+  if (!ai) return null;
+  try {
+    const res = (await ai.audio.transcriptions.create({
+      file: await toFile(audio, "clip.wav"),
+      model: "whisper-1",
+      response_format: "verbose_json",
+      timestamp_granularities: ["word"],
+    })) as unknown as { words?: { word: string; start: number; end: number }[] };
+    const words = (res.words ?? []).map((w) => ({ word: w.word.trim(), start: w.start, end: w.end })).filter((w) => w.word);
+    if (words.length) return { words, timed: true };
+  } catch (e) {
+    if (!isModelUnavailable(e)) throw e;
+  }
+  const text = await transcribeAudio(audio, "clip.wav");
+  if (!text) return { words: [], timed: false };
+  const tokens = text.split(/\s+/).filter(Boolean);
+  const total = tokens.reduce((n, t) => n + t.length + 1, 0);
+  const span = Math.max(1, durationSeconds - 0.6);
+  let t = 0.3;
+  const words = tokens.map((word) => {
+    const len = ((word.length + 1) / total) * span;
+    const w = { word, start: t, end: t + len };
+    t += len;
+    return w;
+  });
+  return { words, timed: false };
+}

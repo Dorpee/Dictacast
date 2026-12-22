@@ -97,7 +97,9 @@ With `OPENAI_API_KEY` set:
 
 Models are tried in order until one answers (`TEXT_MODELS` and `TRANSCRIBE_MODELS` in `lib/ai.ts`), so a model retired by OpenAI does not break the app. Force one with `OPENAI_MODEL` / `OPENAI_TRANSCRIBE_MODEL`. The prompts in `lib/ai.ts` forbid invented patient stories, reviews, results and medical claims. Still, have a person review every caption before it goes out.
 
-### Automatic Reels (Creatomate)
+### Automatic Reels
+
+Without any extra service, **Make Reel** edits in the browser (`lib/reel-browser.ts`): the clip's audio is sent to OpenAI for word timings, then the clip plays once onto a 1080×1920 canvas with the hook title, word-by-word captions and the logo, and the recording is uploaded. It takes as long as the clip; keep the screen on. With `CREATOMATE_API_KEY` set, the button renders on Creatomate instead (below).
 
 The dentist sends short talking-to-camera clips from the dashboard (**Send video clips**, up to 50 MB each on Supabase's free plan). In the admin panel each video with a clip gets **Make Reel**: Creatomate renders a 1080×1920 Reel with captions from the speech, the video title as a hook in the brand color and the clinic logo. The finished file is copied to Supabase Storage and the video turns *ready* for the dentist. Set `CREATOMATE_API_KEY`. Each clinic may render at most 16 reels a month (8 videos plus one redo each, `MAX_REELS_PER_MONTH` in `lib/reels.ts`), which keeps the credit bill predictable: about 37 credits per minute of 1080p video.
 
