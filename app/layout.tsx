@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
@@ -7,7 +7,11 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 export const metadata: Metadata = {
   title: { default: "Dictacast", template: "%s · Dictacast" },
   description: "Dictacast: done-for-you Instagram posts, short videos and newsletters for luxury dental and aesthetic clinics. You just record 2 voice notes a week.",
+  // Installed on a phone's home screen, the app opens full screen under this name.
+  appleWebApp: { capable: true, title: "Dictacast", statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#FFFFFF" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
