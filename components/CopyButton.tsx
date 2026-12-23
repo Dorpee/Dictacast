@@ -3,7 +3,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 /** Copies text to the clipboard and confirms for 2 seconds. */
-export function CopyButton({ text, label = "Copy", className }: { text: string; label?: string; className?: string }) {
+export function CopyButton({ text, label = "Copiar", className }: { text: string; label?: string; className?: string }) {
   const [state, setState] = useState<"idle" | "done" | "error">("idle");
   async function copy() {
     try {
@@ -16,7 +16,7 @@ export function CopyButton({ text, label = "Copy", className }: { text: string; 
   }
   return (
     <button type="button" onClick={copy} className={cn("btn-ghost btn-sm", className)} aria-live="polite">
-      {state === "done" ? "Copied ✓" : state === "error" ? "Copy failed" : label}
+      {state === "done" ? "Copiado ✓" : state === "error" ? "No se pudo copiar" : label}
     </button>
   );
 }

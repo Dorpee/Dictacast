@@ -35,7 +35,7 @@ export const POST = route(async (req: Request) => {
 
   const purpose = b.purpose as Purpose;
   if (!purpose || !(purpose in BUCKET)) throw new HttpError(400, "Unknown upload type.");
-  if (!ALLOWED_TYPES[purpose].test(String(b.contentType || ""))) throw new HttpError(400, "This file type is not allowed here.");
+  if (!ALLOWED_TYPES[purpose].test(String(b.contentType || ""))) throw new HttpError(400, "Este tipo de archivo no está permitido.");
 
   let folder: string;
   if (purpose === "post_image" || purpose === "video" || purpose === "thumbnail" || purpose === "reel") {

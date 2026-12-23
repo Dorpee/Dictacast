@@ -7,7 +7,7 @@ const display = Unbounded({ subsets: ["latin"], weight: ["700", "900"], variable
 
 export const metadata: Metadata = {
   title: { default: "MKTZ Barcel", template: "%s · MKTZ Barcel" },
-  description: "MKTZ Barcel: done-for-you Instagram posts, short videos and newsletters for luxury dental and aesthetic clinics. You just record 2 voice notes a week.",
+  description: "MKTZ Barcel: publicaciones de Instagram, vídeos cortos y newsletter hechos para clínicas dentales y de medicina estética de alto nivel. Tú solo grabas 2 audios a la semana.",
   // Installed on a phone's home screen, the app opens full screen under this name.
   appleWebApp: { capable: true, title: "MKTZ Barcel", statusBarStyle: "default" },
 };
@@ -16,7 +16,7 @@ export const viewport: Viewport = { themeColor: "#FFFFFF" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${display.variable}`}>
+    <html lang="es" className={`${inter.variable} ${display.variable}`}>
       <body className="min-h-screen bg-white font-sans text-navy antialiased">{children}</body>
     </html>
   );

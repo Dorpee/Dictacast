@@ -12,7 +12,17 @@ const STYLES: Record<string, string> = {
   canceled: "bg-red-50 text-red-700",
 };
 
-const LABELS: Record<string, string> = { pending_payment: "Awaiting payment", past_due: "Past due" };
+const LABELS: Record<string, string> = {
+  draft: "En preparación",
+  ready: "Listo",
+  posted: "Publicado",
+  sent: "Enviado",
+  active: "Activo",
+  pending_payment: "Pago pendiente",
+  onboarding: "Configurando",
+  past_due: "Pago fallido",
+  canceled: "Cancelado",
+};
 
 /** Small pill showing a content or account status. */
 export function StatusBadge({ status, className }: { status: string; className?: string }) {

@@ -18,14 +18,14 @@ export function VideoCard({ video }: { video: Video }) {
           <StatusBadge status={video.status} />
         </div>
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer font-medium text-gold-600">Script</summary>
+          <summary className="cursor-pointer font-medium text-gold-600">Guion</summary>
           <p className="mt-2 whitespace-pre-line leading-relaxed text-navy/80">{video.script}</p>
         </details>
         <div className="mt-auto pt-5">
           {video.video_url ? (
-            <a href={video.video_url} download className="btn-primary btn-sm">Download video</a>
+            <a href={video.video_url} download className="btn-primary btn-sm">Descargar vídeo</a>
           ) : (
-            <span className="text-sm text-muted">{video.status === "draft" ? "Being edited. Available soon." : "Video file will appear here."}</span>
+            <span className="text-sm text-muted">{video.status === "draft" ? "En edición. Disponible pronto." : "El vídeo aparecerá aquí."}</span>
           )}
         </div>
       </div>

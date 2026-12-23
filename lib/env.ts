@@ -37,10 +37,10 @@ export const isDemoMode = !isSupabaseConfigured;
 /** Plan constants */
 export const PLAN = {
   id: "done_for_you",
-  name: "Done-For-You Content",
-  /** Founding rate charged at checkout. */
-  priceMonthlyUsd: 1500,
+  name: "Contenido Hecho Para Ti",
+  /** Founding rate charged at checkout, in euros or US dollars (lib/currency.ts). */
+  priceMonthly: 1500,
   /** Regular price, shown crossed out next to the founding rate. */
-  regularPriceMonthlyUsd: 2500,
+  regularPriceMonthly: 2500,
   deliverables: { posts: 12, videos: 8, newsletters: 1, reports: 1 },
 };

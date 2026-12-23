@@ -22,15 +22,15 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   if (state === "sent") {
-    return <p className="rounded-2xl bg-gold-50 p-5 text-navy">Check <strong>{email}</strong> for your sign-in link.</p>;
+    return <p className="rounded-2xl bg-gold-50 p-5 text-navy">Revisa <strong>{email}</strong>: te hemos enviado el enlace para acceder.</p>;
   }
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <label className="label" htmlFor="email">E-mail</label>
-        <input id="email" type="email" required autoComplete="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@yourclinic.com" />
+        <input id="email" type="email" required autoComplete="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@tuclinica.com" />
       </div>
-      <button className="btn-primary w-full" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Send me a sign-in link"}</button>
+      <button className="btn-primary w-full" disabled={state === "sending"}>{state === "sending" ? "Enviando…" : "Enviarme el enlace"}</button>
       {state === "error" && <p className="text-sm text-red-600" role="alert">{error}</p>}
     </form>
   );

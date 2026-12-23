@@ -17,7 +17,7 @@ export class HttpError extends Error {
 
 export async function requireUser(): Promise<AppUser> {
   const user = await getCurrentUser();
-  if (!user) throw new HttpError(401, "Please sign in.");
+  if (!user) throw new HttpError(401, "Inicia sesión.");
   return user;
 }
 
@@ -38,8 +38,8 @@ export async function requireClientAccess(user: AppUser, clientId?: string | nul
     return c;
   }
   const own = await getClientForUser(user);
-  if (!own) throw new HttpError(404, "No clinic is linked to this account yet.");
-  if (clientId && own.id !== clientId) throw new HttpError(403, "Not your clinic.");
+  if (!own) throw new HttpError(404, "Esta cuenta todavía no tiene una clínica.");
+  if (clientId && own.id !== clientId) throw new HttpError(403, "Esta clínica no es tuya.");
   return own;
 }
 
@@ -51,7 +51,7 @@ export function route<A extends unknown[]>(fn: (...args: A) => Promise<Response>
     } catch (e) {
       if (e instanceof HttpError) return NextResponse.json({ error: e.message }, { status: e.status });
       console.error(e);
-      return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
+      return NextResponse.json({ error: "Algo salió mal. Inténtalo de nuevo." }, { status: 500 });
     }
   };
 }

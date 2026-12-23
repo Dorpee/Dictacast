@@ -11,5 +11,5 @@ export function BillingButton() {
     if (data.url) window.location.href = data.url;
     else setBusy(false);
   }
-  return <button type="button" onClick={go} disabled={busy} className="btn-ghost btn-sm">{busy ? "Opening…" : "Billing"}</button>;
+  return <button type="button" onClick={go} disabled={busy} className="btn-ghost btn-sm">{busy ? "Abriendo…" : "Facturación"}</button>;
 }

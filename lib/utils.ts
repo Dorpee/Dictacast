@@ -25,15 +25,15 @@ export function toDay(date: Date): string {
 }
 
 export function formatDay(day: string, opts: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric" }) {
-  return new Intl.DateTimeFormat("en-US", opts).format(parseDay(day));
+  return new Intl.DateTimeFormat("es-ES", opts).format(parseDay(day));
 }
 
 export function formatMonth(date: Date) {
-  return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric" }).format(date);
 }
 
 export function formatDateTime(iso: string) {
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("es-ES", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 }
 
 /** First day of the month that contains `date`, as YYYY-MM-DD. */

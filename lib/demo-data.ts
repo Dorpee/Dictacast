@@ -1,8 +1,8 @@
 /**
- * Sample content for one month: 12 posts, 4 videos, 1 newsletter and 2 voice notes.
+ * Sample content for one month (Spanish): 12 posts, 4 videos, 1 newsletter and 2 voice notes.
  *
  * Used by:
- *  - scripts/seed.ts        → loads "Beverly Hills Smile Studio" into Supabase
+ *  - scripts/seed.ts        → loads "Clínica Sonrisa Mar (demo)" into Supabase
  *  - lib/demo-store.ts      → in-memory data for DEMO MODE
  *  - onboarding             → every new clinic starts with sample content in its own brand
  *
@@ -15,13 +15,13 @@ import type { Client, Newsletter, Post, Video, VoiceNote } from "./types";
 import { monthStart, toDay } from "./utils";
 
 export const DEMO_CLINIC = {
-  name: "Dr. Ava Morgan",
-  clinic_name: "Beverly Hills Smile Studio",
-  instagram_handle: "@bhsmile.demo",
-  city: "Beverly Hills, CA",
-  brand_color: "#0F1E3D",
-  accent_color: "#C9A96A",
-  services: ["Porcelain Veneers", "Teeth Whitening", "Invisalign", "Dental Implants", "Botox", "Smile Makeovers"],
+  name: "Dra. Laura Martín",
+  clinic_name: "Clínica Sonrisa Mar (demo)",
+  instagram_handle: "@sonrisamar.demo",
+  city: "Marbella",
+  brand_color: "#0B1638",
+  accent_color: "#F2B705",
+  services: ["Carillas de porcelana", "Blanqueamiento dental", "Ortodoncia invisible", "Implantes dentales", "Toxina botulínica", "Diseño de sonrisa"],
 };
 
 type Ctx = Pick<Client, "clinic_name" | "city" | "brand_color" | "accent_color">;
@@ -29,119 +29,119 @@ type Ctx = Pick<Client, "clinic_name" | "city" | "brand_color" | "accent_color">
 /** {clinic} and {city} are replaced with the clinic's own details. */
 const POSTS: Array<{ title: string; category: string; caption: string; hashtags: string[] }> = [
   {
-    title: "Veneers vs. Bonding",
-    category: "Education",
+    title: "Carillas o composite",
+    category: "Educación",
     caption:
-      "Not sure whether you need veneers or bonding? Bonding is ideal for small chips and gaps and is usually done in one visit. Porcelain veneers change shape, color and length for the long term. At {clinic} we design both digitally first, so you see your result before we begin.\n\nBook your smile consultation. Link in bio.",
-    hashtags: ["veneers", "dentalbonding", "smiledesign", "cosmeticdentistry"],
+      "¿No sabes si necesitas carillas o composite? El composite es ideal para pequeñas fracturas y espacios, y suele hacerse en una sola visita. Las carillas de porcelana cambian forma, color y longitud a largo plazo. En {clinic} diseñamos ambas opciones en digital primero, para que veas el camino antes de empezar.\n\nPide tu cita de valoración. Enlace en la bio.",
+    hashtags: ["carillas", "composite", "diseñodesonrisa", "esteticadental"],
   },
   {
-    title: "Porcelain Veneers, Explained",
-    category: "Treatment spotlight",
+    title: "Carillas de porcelana, explicadas",
+    category: "Tratamiento",
     caption:
-      "Ultra-thin porcelain, shaped by hand and matched to your face. Our veneer process: 1) digital smile design, 2) a trial smile you can preview, 3) final porcelain placed in our {city} studio.\n\nCurious what veneers would look like on you? Send us a DM.",
-    hashtags: ["porcelainveneers", "smilemakeover", "luxurydentistry", "veneers"],
+      "Porcelana ultrafina, trabajada a mano y adaptada a tu rostro. Nuestro proceso: 1) diseño digital de la sonrisa, 2) una prueba que puedes ver en boca, 3) colocación final en nuestra clínica de {city}.\n\n¿Quieres saber cómo te quedarían? Escríbenos por mensaje.",
+    hashtags: ["carillasdeporcelana", "diseñodesonrisa", "odontologiaestetica", "carillas"],
   },
   {
-    title: "Inside Our Smile Design Studio",
-    category: "Behind the scenes",
+    title: "Así diseñamos tu sonrisa",
+    category: "Detrás de cámaras",
     caption:
-      "Every smile at {clinic} starts on screen. We map proportions, lip line and tooth shade, then refine it together with you. No guesswork, no surprises.\n\nSave this post for your consultation day.",
-    hashtags: ["digitalsmiledesign", "behindthescenes", "cosmeticdentist", "dentaltech"],
+      "Cada sonrisa en {clinic} empieza en la pantalla. Analizamos proporciones, línea del labio y tono de los dientes, y lo ajustamos contigo. Sin improvisar y sin sorpresas.\n\nGuarda esta publicación para el día de tu cita.",
+    hashtags: ["diseñodigitaldesonrisa", "detrasdecamaras", "clinicadental", "tecnologiadental"],
   },
   {
-    title: "Does Whitening Damage Enamel?",
-    category: "FAQ",
+    title: "¿El blanqueamiento daña el esmalte?",
+    category: "Preguntas",
     caption:
-      "Short answer: professionally supervised whitening is considered safe for healthy enamel. Some temporary sensitivity is common and fades within days. What we avoid: abrasive at-home hacks like charcoal powders.\n\nQuestions? Ask us in the comments.",
-    hashtags: ["teethwhitening", "dentalfaq", "whitesmile", "enamelcare"],
+      "Respuesta corta: el blanqueamiento supervisado por un profesional se considera seguro para un esmalte sano. Es habitual notar algo de sensibilidad pasajera durante unos días. Lo que evitamos: trucos caseros abrasivos como el carbón activado.\n\n¿Dudas? Pregúntanos en comentarios.",
+    hashtags: ["blanqueamientodental", "preguntasfrecuentes", "sonrisablanca", "cuidadodental"],
   },
   {
-    title: "Invisalign for Busy Professionals",
-    category: "Treatment spotlight",
+    title: "Ortodoncia invisible sin pausas",
+    category: "Tratamiento",
     caption:
-      "Clear aligners that fit your calendar. Digital scans, virtual check-ins between visits and a plan built around your schedule. Straighter teeth without putting life on hold.\n\nBook a complimentary aligner assessment. Link in bio.",
-    hashtags: ["invisalign", "clearaligners", "straightteeth", "busyprofessionals"],
+      "Alineadores transparentes que se adaptan a tu agenda. Escaneo digital, revisiones a distancia entre visitas y un plan pensado para tu ritmo. Dientes alineados sin parar tu vida.\n\nPide tu valoración de ortodoncia invisible. Enlace en la bio.",
+    hashtags: ["ortodonciainvisible", "alineadores", "invisalign", "sonrisaalineada"],
   },
   {
-    title: "Meet Your Care Team",
-    category: "Team",
+    title: "Conoce a nuestro equipo",
+    category: "Equipo",
     caption:
-      "The people behind every smile at {clinic}. From your first call to your final polish, you are cared for by the same dedicated team.\n\nSay hello in the comments.",
-    hashtags: ["meettheteam", "dentalteam", "patientcare", "smilestudio"],
+      "Las personas detrás de cada sonrisa en {clinic}. Desde la primera llamada hasta el último detalle, te acompaña siempre el mismo equipo.\n\nSalúdanos en comentarios.",
+    hashtags: ["nuestroequipo", "equipodental", "atencionalpaciente", "clinicadental"],
   },
   {
-    title: "3 Habits That Stain Your Smile",
-    category: "Education",
+    title: "3 hábitos que manchan tu sonrisa",
+    category: "Educación",
     caption:
-      "1) Sipping coffee slowly all morning. 2) Red wine without water. 3) Brushing right after acidic drinks. Swap to: drink coffee in one sitting, alternate wine with water, and wait 30 minutes before brushing.\n\nShare with a coffee lover.",
-    hashtags: ["whiteteeth", "smiletips", "dentalcare", "coffeelover"],
+      "1) Tomar el café a sorbos toda la mañana. 2) Vino tinto sin agua. 3) Cepillarte justo después de bebidas ácidas. Mejor: toma el café de una vez, alterna el vino con agua y espera 30 minutos antes de cepillarte.\n\nCompártelo con alguien muy cafetero.",
+    hashtags: ["dientesblancos", "consejosdentales", "cuidadodental", "cafe"],
   },
   {
-    title: "Our 3D Digital Scanner",
-    category: "Technology",
+    title: "Nuestro escáner 3D",
+    category: "Tecnología",
     caption:
-      "No more goopy impression trays. Our 3D scanner captures your entire smile in minutes, so treatments are planned with precision and comfort.\n\nTechnology you can feel. Book your visit.",
-    hashtags: ["3dscanner", "digitaldentistry", "dentaltechnology", "comfortfirst"],
+      "Adiós a las pastas de impresión. Nuestro escáner 3D registra toda tu sonrisa en minutos, para planificar cada tratamiento con precisión y comodidad.\n\nTecnología que se nota. Reserva tu visita.",
+    hashtags: ["escaner3d", "odontologiadigital", "tecnologiadental", "comodidad"],
   },
   {
-    title: "How Long Do Veneers Last?",
-    category: "FAQ",
+    title: "¿Cuánto duran las carillas?",
+    category: "Preguntas",
     caption:
-      "With good care, porcelain veneers commonly last 10 to 15 years or more. The secret: regular cleanings, a night guard if you grind, and no opening packages with your teeth.\n\nPlanning veneers? Let's talk. Link in bio.",
-    hashtags: ["veneers", "dentalfaq", "smilecare", "cosmeticdentistry"],
+      "Con un buen cuidado, las carillas de porcelana suelen durar muchos años. Las claves: limpiezas periódicas, férula de descarga si aprietas los dientes y no abrir envases con la boca.\n\n¿Estás pensando en carillas? Hablemos. Enlace en la bio.",
+    hashtags: ["carillas", "preguntasfrecuentes", "cuidadodental", "esteticadental"],
   },
   {
-    title: "Your Smile Makeover Consultation",
-    category: "Treatment spotlight",
+    title: "Tu primera cita de valoración",
+    category: "Tratamiento",
     caption:
-      "What happens in a smile makeover consultation at {clinic}: photos and a 3D scan, a conversation about your goals, and a personalized plan with clear timelines and pricing.\n\nReserve your consultation today.",
-    hashtags: ["smilemakeover", "consultation", "luxurydentistry", "newsmile"],
+      "Qué pasa en una cita de valoración en {clinic}: fotos y escaneo 3D, una conversación sobre lo que buscas y un plan personalizado con plazos y presupuesto claros.\n\nReserva tu cita hoy.",
+    hashtags: ["diseñodesonrisa", "citadevaloracion", "esteticadental", "nuevasonrisa"],
   },
   {
-    title: "The Event-Ready Smile Package",
-    category: "Seasonal",
+    title: "Sonrisa lista para el verano",
+    category: "Temporada",
     caption:
-      "Wedding, gala or big presentation coming up? Our Event-Ready package combines professional whitening and a polish in one visit. Limited appointments this month in {city}.\n\nDM \"EVENT\" to reserve yours.",
-    hashtags: ["eventready", "weddingsmile", "teethwhitening", "glowup"],
+      "¿Boda, evento o una presentación importante? Nuestro plan Sonrisa Lista combina blanqueamiento profesional y pulido en una sola visita. Plazas limitadas este mes en {city}.\n\nEscríbenos \"EVENTO\" por mensaje para reservar.",
+    hashtags: ["sonrisadeboda", "blanqueamientodental", "verano", "evento"],
   },
   {
-    title: "Your Smile Maintenance Plan",
-    category: "Education",
+    title: "Cómo mantener tu sonrisa",
+    category: "Educación",
     caption:
-      "Beautiful results deserve protection: cleanings every 6 months, a custom night guard if you clench, and whitening touch-ups when you need them. We will remind you, you just show up.\n\nSave this for later.",
-    hashtags: ["smilecare", "dentalhygiene", "preventivecare", "healthysmile"],
+      "Un buen resultado merece cuidado: limpiezas cada 6 meses, férula a medida si aprietas y retoques de blanqueamiento cuando los necesites. Nosotros te lo recordamos; tú solo vienes.\n\nGuárdalo para más tarde.",
+    hashtags: ["cuidadodental", "higienedental", "prevencion", "sonrisasana"],
   },
 ];
 
 const VIDEOS: Array<{ title: string; duration: number; script: string }> = [
   {
-    title: "What Getting Veneers Actually Feels Like",
+    title: "¿Qué se siente al ponerse carillas?",
     duration: 45,
     script:
-      "HOOK (0-3s): \"Do veneers hurt?\" Here's the honest answer.\nBODY (3-35s): Doctor explains numbing, the trial smile, and what patients usually feel the next day.\nCTA (35-45s): \"Thinking about veneers? Book a consultation at {clinic}. Link in bio.\"",
+      "GANCHO (0-3s): \"¿Duelen las carillas?\" Te lo contamos con sinceridad.\nDESARROLLO (3-35s): La doctora explica la anestesia, la prueba de sonrisa y qué suelen notar los pacientes al día siguiente.\nLLAMADA (35-45s): \"¿Pensando en carillas? Pide tu cita en {clinic}. Enlace en la bio.\"",
   },
   {
-    title: "A Morning at {clinic}",
+    title: "Una mañana en {clinic}",
     duration: 55,
     script:
-      "HOOK (0-3s): 7:00 AM, before the first patient arrives.\nBODY (3-45s): Quick cuts: lights on, sterilization, team huddle, smile design screen, first patient welcome.\nCTA (45-55s): \"Come see us in {city}.\"",
+      "GANCHO (0-3s): 8:00, antes del primer paciente.\nDESARROLLO (3-45s): Planos rápidos: luces, esterilización, reunión del equipo, diseño de sonrisa en pantalla, bienvenida al primer paciente.\nLLAMADA (45-55s): \"Ven a conocernos en {city}.\"",
   },
   {
-    title: "Whitening Myths in 30 Seconds",
+    title: "Mitos del blanqueamiento en 30 segundos",
     duration: 32,
     script:
-      "HOOK (0-3s): \"Charcoal toothpaste whitens teeth.\" Myth.\nBODY (3-25s): Three myths, three facts, text on screen.\nCTA (25-32s): \"Want a safe, brighter smile? Book professional whitening.\"",
+      "GANCHO (0-3s): \"La pasta de carbón blanquea los dientes.\" Mito.\nDESARROLLO (3-25s): Tres mitos y tres realidades, con texto en pantalla.\nLLAMADA (25-32s): \"¿Quieres una sonrisa más luminosa de forma segura? Reserva tu blanqueamiento profesional.\"",
   },
   {
-    title: "Your First Consultation, Step by Step",
+    title: "Tu primera visita, paso a paso",
     duration: 48,
     script:
-      "HOOK (0-3s): Nervous about your first visit? Watch this.\nBODY (3-40s): Walkthrough: arrival, photos, 3D scan, conversation with the doctor, your plan.\nCTA (40-48s): \"Your first step is one message away. Link in bio.\"",
+      "GANCHO (0-3s): ¿Nervios por tu primera visita? Mira esto.\nDESARROLLO (3-40s): Recorrido: llegada, fotos, escaneo 3D, conversación con la doctora y tu plan.\nLLAMADA (40-48s): \"Tu primer paso está a un mensaje. Enlace en la bio.\"",
   },
 ];
 
-const fill = (s: string, c: Ctx) => s.replaceAll("{clinic}", c.clinic_name).replaceAll("{city}", c.city || "our studio");
+const fill = (s: string, c: Ctx) => s.replaceAll("{clinic}", c.clinic_name).replaceAll("{city}", c.city || "nuestra clínica");
 
 /** Mondays, Wednesdays and Fridays of the month (any month has at least 12). */
 function postingDays(monthDate: Date): Date[] {
@@ -154,7 +154,7 @@ function postingDays(monthDate: Date): Date[] {
   return days.slice(0, 12);
 }
 
-const BEST_TIME: Record<number, string> = { 1: "11:00 AM", 3: "7:00 PM", 5: "12:30 PM" };
+const BEST_TIME: Record<number, string> = { 1: "11:00", 3: "19:00", 5: "12:30" };
 
 /**
  * Build one month of sample content for a clinic.
@@ -179,7 +179,7 @@ export function buildSampleContent(client: Ctx & { id: string }, now = new Date(
       image_url: placeholderUrl({ kind: "post", title, category: p.category, brand: client.brand_color, accent: client.accent_color, clinic: client.clinic_name }),
       status,
       scheduled_date: day,
-      best_time: BEST_TIME[days[i].getDay()] ?? "12:00 PM",
+      best_time: BEST_TIME[days[i].getDay()] ?? "12:00",
       category: p.category,
       // Illustrative engagement numbers for posts already published.
       engagement_score: status === "posted" ? [412, 268, 535, 301, 389, 244, 476, 330, 298, 361, 510, 287][i] : null,
@@ -203,8 +203,8 @@ export function buildSampleContent(client: Ctx & { id: string }, now = new Date(
     };
   });
 
-  const monthName = new Intl.DateTimeFormat("en-US", { month: "long" }).format(now);
-  const subject = `Your ${monthName} smile guide`;
+  const monthName = new Intl.DateTimeFormat("es-ES", { month: "long" }).format(now);
+  const subject = `Tu guía de sonrisa de ${monthName}`;
   const newsletter: Newsletter = {
     id: crypto.randomUUID(),
     client_id: client.id,
@@ -217,14 +217,14 @@ export function buildSampleContent(client: Ctx & { id: string }, now = new Date(
       brandColor: client.brand_color,
       accentColor: client.accent_color,
       subject,
-      preheader: "A seasonal offer, one easy tip and what's new at the studio.",
-      greeting: `Hello from all of us at ${client.clinic_name}. Here is what's new this month.`,
+      preheader: "Una propuesta del mes, un consejo sencillo y novedades de la clínica.",
+      greeting: `Un saludo de todo el equipo de ${client.clinic_name}. Estas son las novedades del mes.`,
       sections: [
-        { heading: "This month's offer", body: "Book a professional whitening session this month and receive a complimentary polish at your next cleaning." },
-        { heading: "One easy tip", body: "Drink a glass of water with every coffee or glass of wine. It rinses away pigments and helps keep your smile bright." },
-        { heading: "New in the studio", body: "Our 3D digital scanner means no more impression trays. Your next scan takes just a few minutes." },
+        { heading: "Este mes", body: "Reserva tu blanqueamiento profesional este mes e incluimos un pulido en tu próxima limpieza." },
+        { heading: "Un consejo sencillo", body: "Bebe un vaso de agua después de cada café o copa de vino. Arrastra los pigmentos y ayuda a mantener tu sonrisa luminosa." },
+        { heading: "Novedad en la clínica", body: "Con nuestro escáner 3D ya no hacen falta pastas de impresión. Tu próximo escaneo dura solo unos minutos." },
       ],
-      ctaText: "Book my visit",
+      ctaText: "Reservar cita",
       ctaUrl: "https://example.com/book",
     }),
   };
@@ -234,18 +234,18 @@ export function buildSampleContent(client: Ctx & { id: string }, now = new Date(
       id: crypto.randomUUID(),
       client_id: client.id,
       audio_url: null,
-      file_name: "week-1-veneers.m4a",
+      file_name: "semana-1-carillas.m4a",
       transcription:
-        "This week we finished a full set of eight porcelain veneers. The patient wanted something natural, not too white. We did a trial smile first and she loved it. I'd like to talk about how veneers can look natural when they're designed properly.",
+        "Esta semana terminamos un caso de ocho carillas de porcelana. Se buscaba algo natural, no demasiado blanco. Hicimos primero una prueba de sonrisa y gustó mucho. Me gustaría hablar de cómo las carillas pueden verse naturales cuando se diseñan bien.",
       created_at: new Date(now.getFullYear(), now.getMonth(), 2, 9, 15).toISOString(),
     },
     {
       id: crypto.randomUUID(),
       client_id: client.id,
       audio_url: null,
-      file_name: "week-1-whitening.m4a",
+      file_name: "semana-1-blanqueamiento.m4a",
       transcription:
-        "A lot of patients are asking about whitening before the holidays. I want people to know professional whitening is safe, and that the charcoal stuff online can actually be abrasive. We also have a new 3D scanner the team loves.",
+        "Muchos pacientes preguntan por el blanqueamiento antes de las fiestas. Quiero que sepan que el blanqueamiento profesional es seguro y que los productos de carbón de internet pueden ser abrasivos. Además, tenemos un escáner 3D nuevo que encanta al equipo.",
       created_at: new Date(now.getFullYear(), now.getMonth(), 4, 18, 40).toISOString(),
     },
   ];

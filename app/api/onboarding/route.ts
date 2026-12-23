@@ -25,7 +25,7 @@ export const POST = route(async (req: Request) => {
   const b = await readJson<Body>(req);
 
   const clinic_name = String(b.clinic_name || "").trim().slice(0, 160);
-  if (!clinic_name) throw new HttpError(400, "Clinic name is required.");
+  if (!clinic_name) throw new HttpError(400, "El nombre de la clínica es obligatorio.");
 
   const profile = {
     name: String(b.name || "").trim().slice(0, 120),

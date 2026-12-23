@@ -34,8 +34,8 @@ export async function uploadFile(file: File, purpose: UploadPurpose, clientId?: 
   if (file.size > MAX_BYTES[purpose]) {
     throw new Error(
       purpose === "clip"
-        ? "This clip is over 50 MB. Record in 1080p (not 4K) and keep it under 60 seconds."
-        : `File is too large (max ${Math.round(MAX_BYTES[purpose] / 1024 / 1024)} MB).`,
+        ? "Este clip supera los 50 MB. Grábalo en 1080p (no 4K) y en menos de 60 segundos."
+        : `El archivo es demasiado grande (máx. ${Math.round(MAX_BYTES[purpose] / 1024 / 1024)} MB).`,
     );
   }
 
@@ -45,7 +45,7 @@ export async function uploadFile(file: File, purpose: UploadPurpose, clientId?: 
     body: JSON.stringify({ purpose, clientId, fileName: file.name, contentType: file.type }),
   });
   const signed = await res.json();
-  if (!res.ok) throw new Error(signed.error || "Upload failed.");
+  if (!res.ok) throw new Error(signed.error || "No se pudo subir.");
 
   // Demo mode (server has no Supabase secret key): keep small images in memory.
   if (signed.demo) {

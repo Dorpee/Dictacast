@@ -1,5 +1,5 @@
 /**
- * Seeds Supabase with the demo clinic "Beverly Hills Smile Studio":
+ * Seeds Supabase with the demo clinic "Clínica Sonrisa Mar (demo)":
  * 12 posts, 4 videos, 1 newsletter and 2 voice notes for the current month.
  *
  *   npm run seed

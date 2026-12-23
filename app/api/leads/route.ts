@@ -10,7 +10,7 @@ export const POST = route(async (req: Request) => {
   const name = String(b.name || "").trim().slice(0, 120);
   const clinic = String(b.clinic_name || "").trim().slice(0, 160);
   if (!name || !clinic || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new HttpError(400, "Please add your name, clinic and a valid e-mail.");
+    throw new HttpError(400, "Añade tu nombre, la clínica y un e-mail válido.");
   }
   // Honeypot field: real visitors never fill it.
   if (b.website) return NextResponse.json({ ok: true });

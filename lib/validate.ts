@@ -66,7 +66,7 @@ export function cleanClient(b: Record<string, unknown>) {
   }
   if ("clinic_name" in b) {
     out.clinic_name = str(b.clinic_name, 160).trim();
-    if (!out.clinic_name) throw new HttpError(400, "Clinic name is required.");
+    if (!out.clinic_name) throw new HttpError(400, "El nombre de la clínica es obligatorio.");
   }
   if ("instagram_handle" in b) out.instagram_handle = str(b.instagram_handle, 60).trim() || null;
   if ("city" in b) out.city = str(b.city, 120).trim() || null;

@@ -31,7 +31,7 @@ export function renderNewsletterHtml(n: NewsletterInput): string {
     .join("");
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(n.subject)}</title></head>
 <body style="margin:0;padding:0;background:#F5F6F8;">
   <span style="display:none;max-height:0;overflow:hidden;">${esc(n.preheader || "")}</span>
@@ -51,7 +51,7 @@ export function renderNewsletterHtml(n: NewsletterInput): string {
           <a href="${esc(n.ctaUrl)}" style="display:inline-block;background:${n.accentColor};color:${n.brandColor};font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:999px;">${esc(n.ctaText)}</a>
         </td></tr>
         <tr><td style="padding:20px 40px;background:#F9FAFB;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#6B7280;">
-          ${esc(n.footer || `You are receiving this e-mail because you are a patient of ${n.clinicName}.`)}<br>Unsubscribe anytime by replying "unsubscribe".
+          ${esc(n.footer || `Recibes este e-mail porque eres paciente de ${n.clinicName}.`)}<br>Puedes darte de baja cuando quieras respondiendo "baja".
         </td></tr>
       </table>
     </td></tr>

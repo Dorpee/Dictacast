@@ -15,7 +15,7 @@ export const PATCH = route(async (req: Request, ctx: { params: Promise<{ id: str
 
   const { status } = await readJson<{ status?: string }>(req);
   if (status !== "posted" && status !== "ready") throw new HttpError(400, "Status must be ready or posted.");
-  if (post.status === "draft") throw new HttpError(400, "This post is still being prepared.");
+  if (post.status === "draft") throw new HttpError(400, "Esta publicación todavía se está preparando.");
 
   return NextResponse.json({ post: await updatePost(post.id, { status }) });
 });

@@ -48,10 +48,10 @@ async function withModel<T>(kind: "text" | "transcribe", run: (model: string) =>
   throw lastError ?? new Error("No OpenAI model available.");
 }
 
-const BRAND_RULES = `You write Instagram content for luxury dental and aesthetic clinics in the USA.
-Tone: warm, confident, premium, never pushy. Short sentences. American English.
-Never invent patient stories, reviews, results, prices or medical claims that are not in the source.
-Never promise outcomes. End every caption with a clear call to action to book a consultation.`;
+const BRAND_RULES = `You write Instagram content for high-end dental and aesthetic medicine clinics in Spain and Latin America (Panama, Puerto Rico).
+Write everything in natural, neutral Spanish, addressing the reader as "tú". Tone: warm, confident, premium, never pushy. Short sentences.
+Health advertising rules (Spain and Latin America): never invent patient stories, testimonials, reviews, results, prices or medical claims that are not in the source; never promise or guarantee outcomes; no before/after claims; no superlatives such as "the best" or "100% painless"; no pressure tactics. Never mention a patient's name or personal data, even if the source does.
+End every caption with a clear, calm call to action to book a consultation (cita de valoración).`;
 
 /** 3 Instagram captions from a voice-note transcription. */
 export async function generateCaptions(transcription: string, client: Client): Promise<{ captions: GeneratedCaption[]; source: "openai" | "simulated" }> {
@@ -65,12 +65,12 @@ export async function generateCaptions(transcription: string, client: Client): P
       { role: "system", content: BRAND_RULES },
       {
         role: "user",
-        content: `Clinic: ${client.clinic_name} (${client.city || "USA"}). Services: ${client.services.join(", ") || "cosmetic dentistry"}.
+        content: `Clinic: ${client.clinic_name} (${client.city || "Spain"}). Services: ${client.services.join(", ") || "estética dental"}.
 The dentist recorded this voice note:
 """${transcription.slice(0, 6000)}"""
 
-Write 3 different Instagram posts based only on the voice note: one educational, one behind-the-scenes, one with a direct booking call to action.
-Return JSON: {"captions":[{"title":"short title for the image, max 6 words","caption":"caption, 60-120 words, line breaks allowed","hashtags":["8 relevant hashtags without spaces"]}]}`,
+Write 3 different Instagram posts in Spanish based only on the voice note: one educational, one behind-the-scenes, one with a direct booking call to action.
+Return JSON: {"captions":[{"title":"short title for the image, max 6 words","caption":"caption, 60-120 words, line breaks allowed","hashtags":["8 relevant hashtags without spaces, mostly in Spanish, including the city"]}]}`,
       },
     ],
   }));
@@ -92,21 +92,21 @@ export async function generateNewsletter(client: Client, transcriptions: string[
 
   if (!ai) {
     draft = {
-      subject: `News from ${client.clinic_name}`,
-      greeting: `Hello from all of us at ${client.clinic_name}. Here is what's new this month.`,
+      subject: `Novedades de ${client.clinic_name}`,
+      greeting: `Un saludo de todo el equipo de ${client.clinic_name}. Estas son las novedades del mes.`,
       sections: [
-        { heading: "From the doctor", body: firstSentence(transcriptions[0]) || "We have been busy designing beautiful, natural-looking smiles." },
-        { heading: "One easy tip", body: "Drink a glass of water with every coffee or glass of wine to help keep your smile bright." },
-        { heading: "Book your next visit", body: "Appointments fill quickly. Reserve your preferred time today." },
+        { heading: "Desde la consulta", body: firstSentence(transcriptions[0]) || "Este mes hemos seguido diseñando sonrisas naturales y armónicas." },
+        { heading: "Un consejo sencillo", body: "Bebe un vaso de agua después de cada café o copa de vino para ayudar a mantener tu sonrisa luminosa." },
+        { heading: "Reserva tu próxima visita", body: "Las citas se llenan rápido. Reserva hoy el horario que mejor te venga." },
       ],
-      ctaText: "Book my visit",
+      ctaText: "Reservar cita",
     };
   } else {
     const res = await withModel("text", (model) => ai.chat.completions.create({
       model,
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: BRAND_RULES + " Now you write a short monthly e-mail newsletter for the clinic's existing patients, to bring them back." },
+        { role: "system", content: BRAND_RULES + " Now you write a short monthly e-mail newsletter, in Spanish, for the clinic's existing patients, to bring them back." },
         {
           role: "user",
           content: `Clinic: ${client.clinic_name}. Notes from the dentist this month:
@@ -125,7 +125,7 @@ Return JSON: {"subject":"max 8 words","greeting":"1-2 sentences","sections":[{"h
     subject: draft.subject,
     greeting: draft.greeting,
     sections: (draft.sections || []).slice(0, 4),
-    ctaText: draft.ctaText || "Book my visit",
+    ctaText: draft.ctaText || "Reservar cita",
     ctaUrl: "https://example.com/book",
   });
   return { subject: draft.subject, html, source: ai ? ("openai" as const) : ("simulated" as const) };
@@ -149,34 +149,34 @@ function firstSentence(text?: string) {
 }
 
 const TOPICS: Array<[RegExp, string, string[]]> = [
-  [/veneer/i, "Natural-Looking Veneers", ["veneers", "porcelainveneers", "smiledesign"]],
-  [/whiten/i, "Safe, Brighter Smiles", ["teethwhitening", "whitesmile", "brightsmile"]],
-  [/invisalign|aligner/i, "Clear Aligners, Simplified", ["invisalign", "clearaligners", "straightteeth"]],
-  [/implant/i, "Implants That Feel Like You", ["dentalimplants", "implantdentistry", "confidentsmile"]],
-  [/botox|filler/i, "Subtle, Refreshed, You", ["botox", "aesthetics", "facialharmony"]],
-  [/scanner|3d|technology/i, "Precision Meets Comfort", ["digitaldentistry", "3dscanner", "dentaltech"]],
+  [/carilla|veneer/i, "Carillas con aspecto natural", ["carillas", "carillasdeporcelana", "diseñodesonrisa"]],
+  [/blanque|whiten/i, "Una sonrisa más luminosa", ["blanqueamientodental", "sonrisablanca", "esteticadental"]],
+  [/invisalign|alineador|ortodoncia|aligner/i, "Ortodoncia invisible, fácil", ["ortodonciainvisible", "invisalign", "alineadores"]],
+  [/implante|implant/i, "Implantes que se sienten tuyos", ["implantesdentales", "implantologia", "sonrisasegura"]],
+  [/botox|bótox|toxina|ácido|acido|hialur|filler/i, "Natural, fresca, tú", ["medicinaestetica", "armoniafacial", "acidohialuronico"]],
+  [/escáner|escaner|scanner|3d|tecnolog/i, "Precisión y comodidad", ["odontologiadigital", "escaner3d", "tecnologiadental"]],
 ];
 
 function simulateCaptions(transcription: string, client: Client): GeneratedCaption[] {
-  const topic = TOPICS.find(([re]) => re.test(transcription)) ?? [/./, "Your Best Smile", ["smilemakeover", "cosmeticdentistry", "newsmile"]];
+  const topic = TOPICS.find(([re]) => re.test(transcription)) ?? [/./, "Tu mejor sonrisa", ["diseñodesonrisa", "esteticadental", "nuevasonrisa"]];
   const [, title, tags] = topic;
   const quote = firstSentence(transcription);
-  const base = [...tags, "luxurydentistry", client.city ? client.city.split(",")[0].replace(/\s+/g, "").toLowerCase() + "dentist" : "cosmeticdentist"];
+  const base = [...tags, "clinicadental", client.city ? "dentista" + client.city.split(",")[0].replace(/\s+/g, "").toLowerCase() : "dentista"];
   return [
     {
       title,
-      caption: `${quote}\n\nAt ${client.clinic_name}, every treatment starts with a conversation about what you want your smile to say. We plan it digitally, so you see the direction before we begin.\n\nBook your consultation. Link in bio.`,
-      hashtags: parseHashtags([...base, "dentaleducation"]),
+      caption: `${quote}\n\nEn ${client.clinic_name}, cada tratamiento empieza con una conversación sobre lo que quieres que diga tu sonrisa. Lo planificamos en digital para que veas el camino antes de empezar.\n\nPide tu cita de valoración. Enlace en la bio.`,
+      hashtags: parseHashtags([...base, "saluddental"]),
     },
     {
-      title: "Behind the Scenes",
-      caption: `A peek behind the scenes at ${client.clinic_name} this week. ${quote}\n\nThe details you don't see are the reason the results look effortless.\n\nSave this post and send it to a friend who has been thinking about it.`,
-      hashtags: parseHashtags([...base, "behindthescenes"]),
+      title: "Detrás de cámaras",
+      caption: `Un vistazo a lo que pasa esta semana en ${client.clinic_name}. ${quote}\n\nLos detalles que no se ven son los que hacen que todo parezca sencillo.\n\nGuarda esta publicación y compártela con quien lo esté pensando.`,
+      hashtags: parseHashtags([...base, "detrasdecamaras"]),
     },
     {
-      title: "Your Consultation Awaits",
-      caption: `Thinking about it for a while? This is your sign. Our team in ${client.city || "the studio"} will walk you through every option, step by step, with no pressure.\n\nDM us "SMILE" or tap the link in bio to reserve your consultation.`,
-      hashtags: parseHashtags([...base, "bookyourconsultation"]),
+      title: "Tu cita te espera",
+      caption: `¿Llevas tiempo pensándolo? Esta es tu señal. Nuestro equipo en ${client.city || "la clínica"} te explica cada opción, paso a paso y sin presión.\n\nEscríbenos "SONRISA" por mensaje o toca el enlace de la bio para reservar tu cita de valoración.`,
+      hashtags: parseHashtags([...base, "citadevaloracion"]),
     },
   ];
 }

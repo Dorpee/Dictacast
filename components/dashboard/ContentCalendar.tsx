@@ -14,7 +14,7 @@ export function ContentCalendar({ posts, month }: { posts: Post[]; month: Date }
   return (
     <div>
       <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted">
-        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d} className="py-1">{d}</span>)}
+        {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((d) => <span key={d} className="py-1">{d}</span>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
         {cells.map((day, i) => {
@@ -36,9 +36,9 @@ export function ContentCalendar({ posts, month }: { posts: Post[]; month: Date }
         })}
       </div>
       <div className="mt-4 flex flex-wrap gap-4 text-xs text-muted">
-        <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-navy" />Posted</span>
-        <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-gold" />Ready</span>
-        <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-line" />Draft</span>
+        <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-navy" />Publicado</span>
+        <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-gold" />Listo</span>
+        <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-line" />En preparación</span>
       </div>
     </div>
   );

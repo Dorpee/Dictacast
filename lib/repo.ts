@@ -5,7 +5,7 @@ import "server-only";
  * Every read/write in the app goes through these functions. Two backends:
  *  - Supabase (production): Postgres tables + Storage, via the service-role client.
  *    Callers MUST authorize first (see lib/guards.ts).
- *  - In-memory demo store (DEMO MODE): preloaded with Beverly Hills Smile Studio.
+ *  - In-memory demo store (DEMO MODE): preloaded with Clínica Sonrisa Mar (demo).
  *    Data resets when the server restarts.
  */
 import { DEMO_USER } from "./auth";

@@ -4,7 +4,7 @@ import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import { getCurrentUser } from "@/lib/auth";
 import { getClientForUser } from "@/lib/repo";
 
-export const metadata = { title: "Set up your clinic" };
+export const metadata = { title: "Configura tu clínica" };
 export const dynamic = "force-dynamic";
 
 export default async function OnboardingPage() {

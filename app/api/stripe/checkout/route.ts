@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { currencyFromHeaders } from "@/lib/currency";
 import { env, isDemoMode, PLAN } from "@/lib/env";
 import { HttpError, requireClientAccess, requireUser, route } from "@/lib/guards";
 import { updateClient } from "@/lib/repo";
@@ -11,7 +12,7 @@ import { getStripe } from "@/lib/stripe";
  * The success page confirms the session with Stripe and activates the clinic
  * (lib/billing.ts); the optional webhook does the same.
  */
-export const POST = route(async () => {
+export const POST = route(async (req: Request) => {
   const user = await requireUser();
   const client = await requireClientAccess(user);
 
@@ -27,6 +28,7 @@ export const POST = route(async () => {
   const customerId = await usableCustomerId(client);
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
+    locale: "es",
     client_reference_id: client.id,
     ...(customerId ? { customer: customerId } : { customer_email: client.email }),
     line_items: [
@@ -35,10 +37,10 @@ export const POST = route(async () => {
         : {
             quantity: 1,
             price_data: {
-              currency: "usd",
-              unit_amount: PLAN.priceMonthlyUsd * 100,
+              currency: currencyFromHeaders(req.headers),
+              unit_amount: PLAN.priceMonthly * 100,
               recurring: { interval: "month" },
-              product_data: { name: "MKTZ Barcel: Done-For-You Content" },
+              product_data: { name: "MKTZ Barcel: Contenido Hecho Para Ti" },
             },
           },
     ],

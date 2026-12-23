@@ -8,7 +8,7 @@ export function AppHeader({ showAdmin, clinicName }: { showAdmin?: boolean; clin
     <header className="border-b border-line bg-white">
       {isDemoMode && (
         <div className="bg-navy px-4 py-2 text-center text-xs text-white/80">
-          Demo mode: sample data in memory. Add Supabase keys in <code className="text-gold">.env.local</code> to go live.
+          Modo demo: datos de ejemplo en memoria.
         </div>
       )}
       <div className="container-x flex flex-wrap items-center justify-between gap-3 py-4">
@@ -17,11 +17,11 @@ export function AppHeader({ showAdmin, clinicName }: { showAdmin?: boolean; clin
           {clinicName && <span className="hidden text-sm text-muted sm:inline">{clinicName}</span>}
         </div>
         <nav className="flex items-center gap-1 text-sm font-medium">
-          <Link href="/dashboard" className="rounded-full px-3 py-2 hover:bg-mist">Dashboard</Link>
+          <Link href="/dashboard" className="rounded-full px-3 py-2 hover:bg-mist">Panel</Link>
           {showAdmin && <Link href="/admin" className="rounded-full px-3 py-2 hover:bg-mist">Admin</Link>}
           {!isDemoMode && (
             <form action="/auth/signout" method="post">
-              <button className="rounded-full px-3 py-2 text-muted hover:bg-mist hover:text-navy">Sign out</button>
+              <button className="rounded-full px-3 py-2 text-muted hover:bg-mist hover:text-navy">Salir</button>
             </form>
           )}
         </nav>

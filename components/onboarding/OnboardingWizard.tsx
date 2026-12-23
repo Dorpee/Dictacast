@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils";
  *  4. Done → saves and redirects to the dashboard with sample content loaded
  */
 
-const SERVICES = ["Porcelain Veneers", "Teeth Whitening", "Invisalign", "Dental Implants", "Botox", "Dermal Fillers", "Smile Makeovers", "Dental Bonding", "Crowns", "Gum Contouring", "Lip Filler", "Skin Treatments"];
-const STEPS = ["Your clinic", "Services", "Instagram", "Done"];
+const SERVICES = ["Carillas de porcelana", "Blanqueamiento dental", "Ortodoncia invisible", "Implantes dentales", "Diseño de sonrisa", "Carillas de composite", "Coronas", "Toxina botulínica", "Ácido hialurónico", "Rinomodelación", "Tratamientos faciales", "Láser y piel"];
+const STEPS = ["Tu clínica", "Tratamientos", "Instagram", "Listo"];
 
 export interface OnboardingDefaults {
   name: string;
@@ -80,7 +80,7 @@ export function OnboardingWizard({ defaults }: { defaults: OnboardingDefaults })
     setError("");
     const res = await fetch("/api/onboarding", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
     if (!res.ok) {
-      setError((await res.json().catch(() => ({}))).error || "Could not save. Please try again.");
+      setError((await res.json().catch(() => ({}))).error || "No se pudo guardar. Inténtalo de nuevo.");
       setBusy(null);
       return;
     }
@@ -90,15 +90,15 @@ export function OnboardingWizard({ defaults }: { defaults: OnboardingDefaults })
 
   function next() {
     setError("");
-    if (step === 0 && !form.clinic_name.trim()) return setError("Please add your clinic name.");
-    if (step === 1 && form.services.length === 0) return setError("Pick at least one service.");
+    if (step === 0 && !form.clinic_name.trim()) return setError("Añade el nombre de tu clínica.");
+    if (step === 1 && form.services.length === 0) return setError("Elige al menos un tratamiento.");
     setStep((s) => s + 1);
   }
 
   return (
     <div className="card mx-auto w-full max-w-2xl p-6 sm:p-10">
       {/* Progress */}
-      <ol className="mb-10 grid grid-cols-4 gap-2" aria-label="Onboarding progress">
+      <ol className="mb-10 grid grid-cols-4 gap-2" aria-label="Progreso">
         {STEPS.map((label, i) => (
           <li key={label} className="text-xs font-medium sm:text-sm">
             <span className={cn("mb-2 block h-1.5 rounded-full", i <= step ? "bg-gold" : "bg-line")} />
@@ -109,33 +109,33 @@ export function OnboardingWizard({ defaults }: { defaults: OnboardingDefaults })
 
       {step === 0 && (
         <section className="space-y-5">
-          <h1 className="text-2xl font-semibold">Tell us about your clinic</h1>
+          <h1 className="text-2xl font-semibold">Cuéntanos sobre tu clínica</h1>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="label" htmlFor="clinic">Clinic name</label>
-              <input id="clinic" className="input" value={form.clinic_name} onChange={(e) => set("clinic_name", e.target.value)} placeholder="Your Smile Studio" />
+              <label className="label" htmlFor="clinic">Nombre de la clínica</label>
+              <input id="clinic" className="input" value={form.clinic_name} onChange={(e) => set("clinic_name", e.target.value)} placeholder="Clínica Dental Sonrisa" />
             </div>
             <div>
-              <label className="label" htmlFor="name">Your name</label>
-              <input id="name" className="input" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Dr. Jane Doe" />
+              <label className="label" htmlFor="name">Tu nombre</label>
+              <input id="name" className="input" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Dra. Laura Martín" />
             </div>
             <div>
-              <label className="label" htmlFor="ig">Instagram handle</label>
-              <input id="ig" className="input" value={form.instagram_handle} onChange={(e) => set("instagram_handle", e.target.value)} placeholder="@yourclinic" />
+              <label className="label" htmlFor="ig">Usuario de Instagram</label>
+              <input id="ig" className="input" value={form.instagram_handle} onChange={(e) => set("instagram_handle", e.target.value)} placeholder="@tuclinica" />
             </div>
             <div className="sm:col-span-2">
-              <label className="label" htmlFor="city">City</label>
-              <input id="city" className="input" value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="Miami, FL" />
+              <label className="label" htmlFor="city">Ciudad</label>
+              <input id="city" className="input" value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="Marbella" />
             </div>
             <div>
-              <label className="label" htmlFor="brand">Main brand color</label>
+              <label className="label" htmlFor="brand">Color principal de la marca</label>
               <div className="flex items-center gap-3">
                 <input id="brand" type="color" className="h-12 w-14 cursor-pointer rounded-xl border border-line" value={form.brand_color} onChange={(e) => set("brand_color", e.target.value)} />
                 <span className="font-mono text-sm text-muted">{form.brand_color.toUpperCase()}</span>
               </div>
             </div>
             <div>
-              <label className="label" htmlFor="accent">Accent color</label>
+              <label className="label" htmlFor="accent">Color secundario</label>
               <div className="flex items-center gap-3">
                 <input id="accent" type="color" className="h-12 w-14 cursor-pointer rounded-xl border border-line" value={form.accent_color} onChange={(e) => set("accent_color", e.target.value)} />
                 <span className="font-mono text-sm text-muted">{form.accent_color.toUpperCase()}</span>
@@ -144,14 +144,14 @@ export function OnboardingWizard({ defaults }: { defaults: OnboardingDefaults })
             <div className="sm:col-span-2">
               <span className="label">Logo</span>
               <div {...logoDrop.getRootProps()} className={cn("flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed p-5 transition", logoDrop.isDragActive ? "border-gold bg-gold-50" : "border-line hover:border-gold")}>
-                <input {...logoDrop.getInputProps()} aria-label="Upload logo" />
+                <input {...logoDrop.getInputProps()} aria-label="Subir logo" />
                 {form.logo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={form.logo_url} alt="Your logo" className="h-14 w-14 rounded-xl object-contain" />
+                  <img src={form.logo_url} alt="Tu logo" className="h-14 w-14 rounded-xl object-contain" />
                 ) : (
                   <span className="grid h-14 w-14 place-items-center rounded-xl bg-mist text-xl text-muted" aria-hidden="true">+</span>
                 )}
-                <span className="text-sm text-muted">{busy === "logo" ? "Uploading…" : "Drag your logo here, or click to choose (PNG, JPG, SVG)"}</span>
+                <span className="text-sm text-muted">{busy === "logo" ? "Subiendo…" : "Arrastra tu logo aquí o toca para elegir (PNG, JPG, SVG)"}</span>
               </div>
             </div>
           </div>
@@ -160,7 +160,7 @@ export function OnboardingWizard({ defaults }: { defaults: OnboardingDefaults })
 
       {step === 1 && (
         <section className="space-y-5">
-          <h1 className="text-2xl font-semibold">Which treatments should we feature?</h1>
+          <h1 className="text-2xl font-semibold">¿Qué tratamientos destacamos?</h1>
           <div className="flex flex-wrap gap-2">
             {SERVICES.concat(form.services.filter((s) => !SERVICES.includes(s))).map((s) => {
               const on = form.services.includes(s);
@@ -172,41 +172,41 @@ export function OnboardingWizard({ defaults }: { defaults: OnboardingDefaults })
             })}
           </div>
           <div className="flex gap-2">
-            <label className="sr-only" htmlFor="custom">Add another service</label>
-            <input id="custom" className="input" value={custom} onChange={(e) => setCustom(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addCustom())} placeholder="Add another service" />
-            <button type="button" className="btn-ghost" onClick={addCustom}>Add</button>
+            <label className="sr-only" htmlFor="custom">Añadir otro tratamiento</label>
+            <input id="custom" className="input" value={custom} onChange={(e) => setCustom(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addCustom())} placeholder="Añadir otro tratamiento" />
+            <button type="button" className="btn-ghost" onClick={addCustom}>Añadir</button>
           </div>
         </section>
       )}
 
       {step === 2 && (
         <section className="space-y-5">
-          <h1 className="text-2xl font-semibold">Connect Instagram</h1>
-          <p className="text-muted">We use it to read post performance for your monthly report. We never post without your approval.</p>
+          <h1 className="text-2xl font-semibold">Conecta Instagram</h1>
+          <p className="text-muted">Lo usamos para medir tus publicaciones en el informe mensual. Nunca publicamos sin tu aprobación.</p>
           <div className="flex items-center justify-between gap-4 rounded-2xl border border-line p-5">
             <div className="flex items-center gap-3">
               <span className="h-11 w-11 rounded-xl bg-gradient-to-br from-amber-400 via-pink-500 to-purple-600" aria-hidden="true" />
               <div>
                 <p className="font-semibold">Instagram Business</p>
-                <p className="text-sm text-muted">{form.instagram_handle || "@yourclinic"}</p>
+                <p className="text-sm text-muted">{form.instagram_handle || "@tuclinica"}</p>
               </div>
             </div>
             {form.instagram_connected ? (
-              <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-700">Connected ✓</span>
+              <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-700">Conectado ✓</span>
             ) : (
-              <button type="button" className="btn-primary" onClick={connectInstagram} disabled={busy === "ig"}>{busy === "ig" ? "Connecting…" : "Connect"}</button>
+              <button type="button" className="btn-primary" onClick={connectInstagram} disabled={busy === "ig"}>{busy === "ig" ? "Conectando…" : "Conectar"}</button>
             )}
           </div>
-          <p className="text-xs text-muted">Demo connection. The live Instagram Graph API connection is added at launch.</p>
+          <p className="text-xs text-muted">Conexión de demostración: la conexión real con Instagram se activa más adelante.</p>
         </section>
       )}
 
       {step === 3 && (
         <section className="space-y-5 text-center">
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-gold text-2xl text-navy" aria-hidden="true">✓</div>
-          <h1 className="text-2xl font-semibold">You&apos;re all set, {form.clinic_name || "doctor"}</h1>
-          <p className="mx-auto max-w-md text-muted">Your dashboard opens with a month of sample content in your colors. Next: record your first voice note.</p>
-          <div className="mx-auto flex max-w-xs justify-center gap-2" aria-label="Your brand colors">
+          <h1 className="text-2xl font-semibold">Todo listo, {form.clinic_name || "doctor"}</h1>
+          <p className="mx-auto max-w-md text-muted">Tu panel se abre con un mes de contenido de ejemplo con tus colores. Siguiente paso: graba tu primer audio.</p>
+          <div className="mx-auto flex max-w-xs justify-center gap-2" aria-label="Tus colores">
             <span className="h-10 flex-1 rounded-xl" style={{ background: form.brand_color }} />
             <span className="h-10 flex-1 rounded-xl" style={{ background: form.accent_color }} />
           </div>
@@ -216,11 +216,11 @@ export function OnboardingWizard({ defaults }: { defaults: OnboardingDefaults })
       {error && <p className="mt-6 rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
 
       <div className="mt-10 flex justify-between gap-3">
-        <button type="button" className="btn-ghost" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0 || busy === "save"}>Back</button>
+        <button type="button" className="btn-ghost" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0 || busy === "save"}>Atrás</button>
         {step < 3 ? (
-          <button type="button" className="btn-primary" onClick={next} disabled={busy === "logo"}>{step === 2 && !form.instagram_connected ? "Skip for now" : "Continue"}</button>
+          <button type="button" className="btn-primary" onClick={next} disabled={busy === "logo"}>{step === 2 && !form.instagram_connected ? "Saltar por ahora" : "Continuar"}</button>
         ) : (
-          <button type="button" className="btn-gold" onClick={finish} disabled={busy === "save"}>{busy === "save" ? "Preparing your dashboard…" : "Go to my dashboard"}</button>
+          <button type="button" className="btn-gold" onClick={finish} disabled={busy === "save"}>{busy === "save" ? "Preparando tu panel…" : "Ir a mi panel"}</button>
         )}
       </div>
     </div>

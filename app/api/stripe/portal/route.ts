@@ -10,11 +10,12 @@ export const POST = route(async () => {
   const client = await requireClientAccess(user);
   const stripe = getStripe();
   const customerId = stripe ? await usableCustomerId(client) : null;
-  if (!stripe || !customerId) throw new HttpError(400, "No billing account yet.");
+  if (!stripe || !customerId) throw new HttpError(400, "Todavía no hay cuenta de facturación.");
   const session = await stripe.billingPortal.sessions.create({
     customer: customerId,
     configuration: await portalConfigurationId(),
     return_url: `${env.siteUrl}/dashboard`,
+    locale: "es",
   });
   return NextResponse.json({ url: session.url });
 });
