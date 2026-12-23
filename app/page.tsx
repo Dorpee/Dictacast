@@ -167,7 +167,7 @@ export default function Home() {
 
       <footer className="container-x flex flex-wrap items-center justify-between gap-4 py-10 text-sm text-muted">
         <Logo />
-        <p>© {new Date().getFullYear()} Dictacast. All artwork shown is illustrative.</p>
+        <p>© {new Date().getFullYear()} MKTZ Barcel. All artwork shown is illustrative.</p>
       </footer>
     </main>
   );
