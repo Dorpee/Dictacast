@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api-client";
 import type { Client } from "@/lib/types";
+import { ColorField } from "@/components/ColorField";
 import { FileDrop } from "./FileDrop";
 
 /** Clinic profile: name, colors, logo, services and account status. */
@@ -49,8 +50,8 @@ export function BrandForm({ client }: { client: Client }) {
         </select>
       </div>
       <div className="flex gap-6">
-        <div><label className="label" htmlFor="b-brand">Brand color</label><input id="b-brand" type="color" className="h-11 w-16 cursor-pointer rounded-xl border border-line" value={f.brand_color} onChange={(e) => set("brand_color", e.target.value)} /></div>
-        <div><label className="label" htmlFor="b-accent">Accent color</label><input id="b-accent" type="color" className="h-11 w-16 cursor-pointer rounded-xl border border-line" value={f.accent_color} onChange={(e) => set("accent_color", e.target.value)} /></div>
+        <ColorField id="b-brand" label="Brand color" value={f.brand_color} onChange={(v) => set("brand_color", v)} />
+        <ColorField id="b-accent" label="Accent color" value={f.accent_color} onChange={(v) => set("accent_color", v)} />
       </div>
       <div className="flex items-end gap-3">
         {f.logo_url && (

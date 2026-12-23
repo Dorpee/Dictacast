@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
+import { ColorField } from "@/components/ColorField";
 import { uploadFile } from "@/lib/upload-client";
 import { cn } from "@/lib/utils";
 
@@ -127,20 +128,8 @@ export function OnboardingWizard({ defaults }: { defaults: OnboardingDefaults })
               <label className="label" htmlFor="city">Ciudad</label>
               <input id="city" className="input" value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="Marbella" />
             </div>
-            <div>
-              <label className="label" htmlFor="brand">Color principal de la marca</label>
-              <div className="flex items-center gap-3">
-                <input id="brand" type="color" className="h-12 w-14 cursor-pointer rounded-xl border border-line" value={form.brand_color} onChange={(e) => set("brand_color", e.target.value)} />
-                <span className="font-mono text-sm text-muted">{form.brand_color.toUpperCase()}</span>
-              </div>
-            </div>
-            <div>
-              <label className="label" htmlFor="accent">Color secundario</label>
-              <div className="flex items-center gap-3">
-                <input id="accent" type="color" className="h-12 w-14 cursor-pointer rounded-xl border border-line" value={form.accent_color} onChange={(e) => set("accent_color", e.target.value)} />
-                <span className="font-mono text-sm text-muted">{form.accent_color.toUpperCase()}</span>
-              </div>
-            </div>
+            <ColorField id="brand" label="Color principal de la marca" value={form.brand_color} onChange={(v) => set("brand_color", v)} />
+            <ColorField id="accent" label="Color secundario" value={form.accent_color} onChange={(v) => set("accent_color", v)} />
             <div className="sm:col-span-2">
               <span className="label">Logo</span>
               <div {...logoDrop.getRootProps()} className={cn("flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed p-5 transition", logoDrop.isDragActive ? "border-gold bg-gold-50" : "border-line hover:border-gold")}>
