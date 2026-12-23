@@ -47,8 +47,8 @@ export const POST = route(async (req: Request) => {
     subscription_data: { metadata: { client_id: client.id } },
     metadata: { client_id: client.id },
     allow_promotion_codes: true,
-    success_url: `${env.siteUrl}/dashboard?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${env.siteUrl}/dashboard?checkout=canceled`,
+    success_url: `${new URL(req.url).origin}/dashboard?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${new URL(req.url).origin}/dashboard?checkout=canceled`,
   });
 
   return NextResponse.json({ url: session.url });
