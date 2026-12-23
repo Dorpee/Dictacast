@@ -15,6 +15,16 @@ export async function proxy(request: NextRequest) {
   // Demo mode until the server's secret key is set: every page stays open.
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return NextResponse.next();
 
+  // A sign-in link that Supabase sent to the Site URL instead of /auth/callback
+  // (its redirect didn't match the allow list) lands as /?code=…: finish it there.
+  const strayCode = request.nextUrl.searchParams.get("code");
+  if (strayCode && request.nextUrl.pathname === "/") {
+    const cb = new URL("/auth/callback", request.url);
+    cb.searchParams.set("code", strayCode);
+    cb.searchParams.set("next", "/dashboard");
+    return NextResponse.redirect(cb);
+  }
+
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, anon, {
     cookies: {
