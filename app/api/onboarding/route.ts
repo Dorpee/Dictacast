@@ -1,3 +1,4 @@
+import { DEFAULT_ACCENT, DEFAULT_BRAND } from "@/lib/placeholder";
 import { NextResponse } from "next/server";
 import { HttpError, readJson, requireUser, route } from "@/lib/guards";
 import { createClient, getClientForUser, getClientContent, insertSampleContent, updateClient } from "@/lib/repo";
@@ -32,8 +33,8 @@ export const POST = route(async (req: Request) => {
     clinic_name,
     instagram_handle: normalizeHandle(b.instagram_handle),
     city: String(b.city || "").trim().slice(0, 120) || null,
-    brand_color: isHexColor(b.brand_color) ? b.brand_color : "#0F1E3D",
-    accent_color: isHexColor(b.accent_color) ? b.accent_color : "#C9A96A",
+    brand_color: isHexColor(b.brand_color) ? b.brand_color : DEFAULT_BRAND,
+    accent_color: isHexColor(b.accent_color) ? b.accent_color : DEFAULT_ACCENT,
     logo_url: typeof b.logo_url === "string" && (b.logo_url.startsWith("https://") || b.logo_url.startsWith("data:image/")) ? b.logo_url : null,
     services: Array.isArray(b.services) ? b.services.map((s) => String(s).trim().slice(0, 60)).filter(Boolean).slice(0, 30) : [],
     instagram_connected: Boolean(b.instagram_connected),

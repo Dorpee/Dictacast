@@ -11,6 +11,7 @@ import "server-only";
 import { DEMO_USER } from "./auth";
 import { buildSampleContent, DEMO_CLINIC } from "./demo-data";
 import { isDemoMode, PLAN } from "./env";
+import { DEFAULT_ACCENT, DEFAULT_BRAND, withClinicColors } from "./placeholder";
 import { createAdminSupabase } from "./supabase/server";
 import type { Client, ClientContent, Lead, Newsletter, Post, Video, VoiceNote } from "./types";
 
@@ -94,8 +95,8 @@ export async function createClient(input: NewClient): Promise<Client> {
     name: "",
     instagram_handle: null,
     city: null,
-    brand_color: "#0F1E3D",
-    accent_color: "#C9A96A",
+    brand_color: DEFAULT_BRAND,
+    accent_color: DEFAULT_ACCENT,
     logo_url: null,
     services: [],
     instagram_connected: false,
@@ -151,12 +152,16 @@ export async function getClientContent(clientId: string): Promise<ClientContent>
     };
   }
   const s = db();
-  const [posts, videos, newsletters, notes] = await Promise.all([
+  const [posts, videos, newsletters, notes, colors] = await Promise.all([
     s.from("posts").select("*").eq("client_id", clientId).order("scheduled_date"),
     s.from("videos").select("*").eq("client_id", clientId).order("created_at"),
     s.from("newsletters").select("*").eq("client_id", clientId).order("month", { ascending: false }).limit(1),
     s.from("voice_notes").select("*").eq("client_id", clientId).order("created_at", { ascending: false }),
+    s.from("clients").select("brand_color, accent_color").eq("id", clientId).maybeSingle(),
   ]);
+  const clinic = colors.data as { brand_color?: string; accent_color?: string } | null;
+  const brand = clinic?.brand_color || DEFAULT_BRAND;
+  const accent = clinic?.accent_color || DEFAULT_ACCENT;
   const voiceNotes = check(notes) as VoiceNote[];
   await Promise.all(
     voiceNotes.map(async (n) => {
@@ -166,8 +171,8 @@ export async function getClientContent(clientId: string): Promise<ClientContent>
     }),
   );
   return {
-    posts: check(posts) as Post[],
-    videos: check(videos) as Video[],
+    posts: (check(posts) as Post[]).map((p) => ({ ...p, image_url: withClinicColors(p.image_url, brand, accent) })),
+    videos: (check(videos) as Video[]).map((v) => ({ ...v, thumbnail_url: withClinicColors(v.thumbnail_url, brand, accent) })),
     newsletter: ((check(newsletters) as Newsletter[])[0] ?? null) as Newsletter | null,
     voiceNotes,
   };

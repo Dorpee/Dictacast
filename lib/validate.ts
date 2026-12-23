@@ -72,7 +72,7 @@ export function cleanClient(b: Record<string, unknown>) {
   if ("city" in b) out.city = str(b.city, 120).trim() || null;
   for (const k of ["brand_color", "accent_color"] as const) {
     if (k in b) {
-      if (!isHexColor(b[k])) throw new HttpError(400, "Colors must be hex, like #0F1E3D.");
+      if (!isHexColor(b[k])) throw new HttpError(400, "Colors must be hex, like #8E1846.");
       out[k] = b[k];
     }
   }

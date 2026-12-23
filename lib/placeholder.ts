@@ -27,3 +27,21 @@ export function placeholderUrl(opts: {
   if (opts.clinic) p.set("n", opts.clinic.slice(0, 40));
   return `/api/placeholder?${p.toString()}`;
 }
+
+/**
+ * Stored placeholder images keep the colors the clinic had when they were made.
+ * Re-point them at the clinic's current colors so a palette change shows everywhere.
+ * Real uploaded images are returned untouched.
+ */
+export function withClinicColors(url: string | null, brand: string, accent: string): string | null {
+  if (!url || !url.startsWith("/api/placeholder?")) return url;
+  const p = new URLSearchParams(url.slice("/api/placeholder?".length));
+  p.set("bg", brand.replace("#", ""));
+  p.set("ac", accent.replace("#", ""));
+  p.set("v", "2");
+  return `/api/placeholder?${p.toString()}`;
+}
+
+/** Starting colors for a new clinic (the MKTZ Barce grana and coral) until it sets its own. */
+export const DEFAULT_BRAND = "#8E1846";
+export const DEFAULT_ACCENT = "#F18F72";

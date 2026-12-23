@@ -1,3 +1,4 @@
+import { DEFAULT_ACCENT, DEFAULT_BRAND } from "@/lib/placeholder";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
@@ -21,8 +22,8 @@ export default async function OnboardingPage() {
           clinic_name: c?.clinic_name ?? "",
           instagram_handle: c?.instagram_handle ?? "",
           city: c?.city ?? "",
-          brand_color: c?.brand_color ?? "#0F1E3D",
-          accent_color: c?.accent_color ?? "#C9A96A",
+          brand_color: c?.brand_color ?? DEFAULT_BRAND,
+          accent_color: c?.accent_color ?? DEFAULT_ACCENT,
           logo_url: c?.logo_url ?? null,
           services: c?.services ?? [],
           instagram_connected: c?.instagram_connected ?? false,

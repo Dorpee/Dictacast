@@ -10,6 +10,7 @@
  * MAX_REELS_PER_MONTH times a month (the plan's videos plus one redo each), which keeps
  * the Creatomate credit bill predictable.
  */
+import { DEFAULT_ACCENT, DEFAULT_BRAND } from "@/lib/placeholder";
 import { env, PLAN } from "./env";
 export { isReelUrl, rawClipUrl } from "./reel-paths";
 import { HttpError } from "./guards";
@@ -53,8 +54,8 @@ const hex = (c: string | null | undefined, fallback: string) => (c && /^#[0-9a-f
 
 /** RenderScript for one Reel. */
 export function reelSource(client: Client, clipUrl: string, hook: string) {
-  const brand = hex(client.brand_color, "#0F1E3D");
-  const accent = hex(client.accent_color, "#C9A96A");
+  const brand = hex(client.brand_color, DEFAULT_BRAND);
+  const accent = hex(client.accent_color, DEFAULT_ACCENT);
   const elements: Record<string, unknown>[] = [
     { type: "video", name: "Clip", track: 1, source: clipUrl, fit: "cover", trim_start: 0, trim_duration: MAX_CLIP_SECONDS },
     {
