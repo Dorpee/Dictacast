@@ -40,7 +40,7 @@ export const POST = route(async (req: Request) => {
               currency: currencyFromHeaders(req.headers),
               unit_amount: PLAN.priceMonthly * 100,
               recurring: { interval: "month" },
-              product_data: { name: "MKTZ Barcel: Contenido Hecho Para Ti" },
+              product_data: { name: "MKTZ Barce: Contenido Hecho Para Ti" },
             },
           },
     ],

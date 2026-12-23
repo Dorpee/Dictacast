@@ -32,7 +32,7 @@ export function SetPassword({ banner = false }: { banner?: boolean }) {
   if (state === "done") return <p className="rounded-2xl bg-emerald-50 p-4 text-emerald-800">Contraseña guardada. La próxima vez entra con tu e-mail y tu contraseña.</p>;
 
   return (
-    <form onSubmit={onSubmit} className={banner ? "rounded-3xl bg-blau-50 p-6" : "space-y-4"}>
+    <form onSubmit={onSubmit} className={banner ? "rounded-3xl bg-coral-50 p-6" : "space-y-4"}>
       {banner && (
         <>
           <p className="font-semibold">Crea tu contraseña</p>

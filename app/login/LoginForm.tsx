@@ -67,7 +67,7 @@ export function LoginForm({ next }: { next: string }) {
         {state === "sending" ? "Un momento…" : mode === "password" ? "Entrar" : "Enviarme el enlace"}
       </button>
       {state === "error" && <p className="text-sm text-red-600" role="alert">{error}</p>}
-      <button type="button" className="w-full text-center text-sm font-medium text-blau underline-offset-4 hover:underline" onClick={() => { setMode(mode === "password" ? "link" : "password"); setState("idle"); setError(""); }}>
+      <button type="button" className="w-full text-center text-sm font-medium text-coral-700 underline-offset-4 hover:underline" onClick={() => { setMode(mode === "password" ? "link" : "password"); setState("idle"); setError(""); }}>
         {mode === "password" ? "¿Primera vez o has olvidado la contraseña? Entra con un enlace por e-mail" : "Entrar con contraseña"}
       </button>
     </form>

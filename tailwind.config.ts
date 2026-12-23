@@ -5,9 +5,9 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // MKTZ Barcel palette: deep navy, blau, grana and gold.
+        // MKTZ Barce palette: deep navy, coral, grana and gold.
         navy: { DEFAULT: "#0B1638", 700: "#16244F", 50: "#EEF1F8" },
-        blau: { DEFAULT: "#0E3A8C", 50: "#EAF0FB" },
+        coral: { DEFAULT: "#F18F72", 50: "#FDEEE9", 700: "#B5472E" },
         grana: { DEFAULT: "#8E1846", 50: "#FBEAF0" },
         gold: { DEFAULT: "#F2B705", 600: "#B58700", 50: "#FEF6DA" },
         mist: "#F5F6F8",

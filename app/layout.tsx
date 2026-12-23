@@ -8,10 +8,10 @@ const serif = Playfair_Display({ subsets: ["latin"], weight: ["500", "700"], sty
 const display = Unbounded({ subsets: ["latin"], weight: ["700", "900"], variable: "--font-display", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "MKTZ Barcel", template: "%s · MKTZ Barcel" },
-  description: "MKTZ Barcel: publicaciones de Instagram, vídeos cortos y newsletter hechos para clínicas dentales y de medicina estética de alto nivel. Tú solo grabas 2 audios a la semana.",
+  title: { default: "MKTZ Barce", template: "%s · MKTZ Barce" },
+  description: "MKTZ Barce: publicaciones de Instagram, vídeos cortos y newsletter hechos para clínicas dentales y de medicina estética de alto nivel. Tú solo grabas 2 audios a la semana.",
   // Installed on a phone's home screen, the app opens full screen under this name.
-  appleWebApp: { capable: true, title: "MKTZ Barcel", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "MKTZ Barce", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { themeColor: "#FFFFFF" };

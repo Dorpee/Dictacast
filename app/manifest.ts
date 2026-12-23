@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
 
 /**
- * Web app manifest: lets dentists install MKTZ Barcel on their phone
+ * Web app manifest: lets dentists install MKTZ Barce on their phone
  * ("Add to Home Screen" / "Install app"). It then opens full screen with its own icon.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "MKTZ Barcel",
-    short_name: "MKTZ Barcel",
+    name: "MKTZ Barce",
+    short_name: "MKTZ Barce",
     description: "Your clinic's content, done for you. Record a voice note, get posts, videos and a newsletter.",
     start_url: "/dashboard",
     scope: "/",

@@ -77,7 +77,7 @@ export default async function Home() {
 
         {/* Phone mock-up with a content grid */}
         <div className="relative mx-auto w-full max-w-sm">
-          <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-blau-50" aria-hidden="true" />
+          <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-coral-50" aria-hidden="true" />
           <div className="rounded-[2.5rem] border-[10px] border-navy bg-white p-3 shadow-card">
             <div className="mb-3 flex items-center gap-3 px-1 pt-1">
               <span className="h-10 w-10 rounded-full bg-navy ring-2 ring-gold" />
@@ -115,7 +115,7 @@ export default async function Home() {
         <ol className="mt-10 grid gap-8 md:grid-cols-3">
           {STEPS.map((s, i) => (
             <li key={s.title} className="border-t-2 border-navy pt-5">
-              <span className="text-sm font-semibold text-blau">Paso {i + 1}</span>
+              <span className="text-sm font-semibold text-coral-700">Paso {i + 1}</span>
               <h3 className="mt-2 text-xl font-semibold">{s.title}</h3>
               <p className="mt-2 text-muted">{s.text}</p>
             </li>
@@ -181,7 +181,7 @@ export default async function Home() {
 
       <footer className="container-x flex flex-wrap items-center justify-between gap-4 py-10 text-sm text-muted">
         <Logo />
-        <p>© {new Date().getFullYear()} MKTZ Barcel. Las imágenes mostradas son ilustrativas.</p>
+        <p>© {new Date().getFullYear()} MKTZ Barce. Las imágenes mostradas son ilustrativas.</p>
       </footer>
     </main>
   );
