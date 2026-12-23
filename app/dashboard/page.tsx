@@ -8,6 +8,7 @@ import { ReportCards } from "@/components/dashboard/ReportCards";
 import { SubscribeBanner } from "@/components/dashboard/SubscribeBanner";
 import { ClipUpload } from "@/components/dashboard/ClipUpload";
 import { PhotoLibrary } from "@/components/PhotoLibrary";
+import { SetPassword } from "@/components/SetPassword";
 import { listPhotos } from "@/lib/photos";
 import { VideoCard } from "@/components/dashboard/VideoCard";
 import { VoiceNotes } from "@/components/dashboard/VoiceNotes";
@@ -57,6 +58,7 @@ export default async function DashboardPage(props: { searchParams: Promise<{ wel
       <main className="container-x space-y-16 py-10">
         {searchParams.checkout === "success" && <p className="rounded-2xl bg-emerald-50 p-4 text-emerald-800">¡Pago confirmado! Bienvenido. Tu equipo ya está trabajando.</p>}
         {searchParams.welcome && <p className="rounded-2xl bg-gold-50 p-4">¡Bienvenido! Aquí tienes un mes de contenido de ejemplo con tu marca. Graba tu primer audio abajo para empezar con tu contenido real.</p>}
+        {!user.hasPassword && <SetPassword banner />}
         {needsPayment && <SubscribeBanner status={client.status} price={money(PLAN.priceMonthly, currencyFromHeaders(await headers()))} />}
 
         {/* Hero summary + calendar */}

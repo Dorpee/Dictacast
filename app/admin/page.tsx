@@ -3,6 +3,7 @@ import { PLAN } from "@/lib/env";
 import { redirect } from "next/navigation";
 import { AddClientForm } from "@/components/admin/AddClientForm";
 import { AppHeader } from "@/components/AppHeader";
+import { SetPassword } from "@/components/SetPassword";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
 import { getClientContent, listClients, listLeads } from "@/lib/repo";
@@ -29,6 +30,7 @@ export default async function AdminPage() {
     <>
       <AppHeader showAdmin />
       <main className="container-x space-y-12 py-10">
+        {!user.hasPassword && <SetPassword banner />}
         <div>
           <h1 className="text-4xl font-semibold tracking-tight">Clients</h1>
           <p className="mt-2 text-muted">{clients.length} clinic{clients.length === 1 ? "" : "s"} · {clients.filter((c) => c.status === "active").length} active</p>

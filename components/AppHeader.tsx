@@ -19,6 +19,7 @@ export function AppHeader({ showAdmin, clinicName }: { showAdmin?: boolean; clin
         <nav className="flex items-center gap-1 text-sm font-medium">
           <Link href="/dashboard" className="rounded-full px-3 py-2 hover:bg-mist">Panel</Link>
           {showAdmin && <Link href="/admin" className="rounded-full px-3 py-2 hover:bg-mist">Admin</Link>}
+          {!isDemoMode && <Link href="/account" className="rounded-full px-3 py-2 hover:bg-mist">Cuenta</Link>}
           {!isDemoMode && (
             <form action="/auth/signout" method="post">
               <button className="rounded-full px-3 py-2 text-muted hover:bg-mist hover:text-navy">Salir</button>

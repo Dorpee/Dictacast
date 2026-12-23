@@ -96,6 +96,8 @@ export interface ClientContent {
 export interface AppUser {
   id: string;
   email: string;
+  /** True once the user has set a password (stored in user_metadata.has_password). */
+  hasPassword?: boolean;
 }
 
 export interface GeneratedCaption {

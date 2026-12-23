@@ -13,7 +13,7 @@ export default async function LoginPage(props: { searchParams: Promise<{ next?: 
       <div className="card w-full max-w-md p-8">
         <Logo />
         <h1 className="mt-8 text-2xl font-semibold">Accede a tu panel</h1>
-        <p className="mt-2 text-sm text-muted">Sin contraseña. Te enviamos un enlace seguro por e-mail.</p>
+        <p className="mt-2 text-sm text-muted">Entra con tu e-mail y tu contraseña.</p>
         {searchParams.error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">Ese enlace ha caducado. Pide uno nuevo.</p>}
         <div className="mt-6">
           {isDemoMode ? (
