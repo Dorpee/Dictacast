@@ -19,7 +19,8 @@ export function placeholderUrl(opts: {
   accent?: string;
   clinic?: string;
 }) {
-  const p = new URLSearchParams({ k: opts.kind, t: opts.title.slice(0, 90) });
+  // "v" busts browser/CDN caches when the default palette changes.
+  const p = new URLSearchParams({ k: opts.kind, t: opts.title.slice(0, 90), v: "2" });
   if (opts.category) p.set("c", opts.category);
   if (opts.brand) p.set("bg", opts.brand.replace("#", ""));
   if (opts.accent) p.set("ac", opts.accent.replace("#", ""));
