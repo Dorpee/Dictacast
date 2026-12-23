@@ -5,11 +5,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // MKTZ Barce palette: deep navy, coral, grana and gold.
-        navy: { DEFAULT: "#0B1638", 700: "#16244F", 50: "#EEF1F8" },
+        // MKTZ Barce palette: grana and coral only. "navy" is the deep grana used for
+        // text and dark sections; "gold" is the coral accent (names kept to avoid churn).
+        navy: { DEFAULT: "#3A0B1F", 700: "#55122F", 50: "#FBEAF0" },
         coral: { DEFAULT: "#F18F72", 50: "#FDEEE9", 700: "#B5472E" },
-        grana: { DEFAULT: "#8E1846", 50: "#FBEAF0" },
-        gold: { DEFAULT: "#F2B705", 600: "#B58700", 50: "#FEF6DA" },
+        grana: { DEFAULT: "#8E1846", 700: "#6E1236", 50: "#FBEAF0" },
+        gold: { DEFAULT: "#F18F72", 600: "#B5472E", 50: "#FDEEE9" },
         mist: "#F5F6F8",
         line: "#E6E8EC",
         muted: "#6B7280",
@@ -19,7 +20,7 @@ const config: Config = {
         display: ["var(--font-display)", "var(--font-inter)", "sans-serif"],
       },
       borderRadius: { "4xl": "2rem" },
-      boxShadow: { card: "0 1px 2px rgba(11,22,56,.04), 0 8px 24px rgba(11,22,56,.06)" },
+      boxShadow: { card: "0 1px 2px rgba(58,11,31,.04), 0 8px 24px rgba(58,11,31,.06)" },
     },
   },
   plugins: [],

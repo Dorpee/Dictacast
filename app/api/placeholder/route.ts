@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 
 /**
- * GET /api/placeholder?k=post|video&t=Title&c=Category&bg=0F1E3D&ac=C9A96A&n=Clinic
+ * GET /api/placeholder?k=post|video&t=Title&c=Category&bg=8E1846&ac=F18F72&n=Clinic
  * Returns an on-brand SVG used as artwork for sample posts and video thumbnails.
  */
 
@@ -47,8 +47,8 @@ export function GET(req: NextRequest) {
   const title = (q.get("t") || "Your clinic content").slice(0, 90);
   const category = (q.get("c") || "").slice(0, 30);
   const clinic = (q.get("n") || "").slice(0, 40);
-  const bg = hex(q.get("bg"), "#0F1E3D");
-  const ac = hex(q.get("ac"), "#C9A96A");
+  const bg = hex(q.get("bg"), "#8E1846");
+  const ac = hex(q.get("ac"), "#F18F72");
 
   const W = 1080;
   const H = kind === "video" ? 1920 : 1350;

@@ -19,8 +19,8 @@ export const DEMO_CLINIC = {
   clinic_name: "Clínica Sonrisa Mar (demo)",
   instagram_handle: "@sonrisamar.demo",
   city: "Marbella",
-  brand_color: "#0B1638",
-  accent_color: "#F2B705",
+  brand_color: "#8E1846",
+  accent_color: "#F18F72",
   services: ["Carillas de porcelana", "Blanqueamiento dental", "Ortodoncia invisible", "Implantes dentales", "Toxina botulínica", "Diseño de sonrisa"],
 };
 
