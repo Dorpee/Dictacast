@@ -7,6 +7,8 @@ import { PostGrid } from "@/components/dashboard/PostGrid";
 import { ReportCards } from "@/components/dashboard/ReportCards";
 import { SubscribeBanner } from "@/components/dashboard/SubscribeBanner";
 import { ClipUpload } from "@/components/dashboard/ClipUpload";
+import { PhotoLibrary } from "@/components/PhotoLibrary";
+import { listPhotos } from "@/lib/photos";
 import { VideoCard } from "@/components/dashboard/VideoCard";
 import { VoiceNotes } from "@/components/dashboard/VoiceNotes";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
@@ -24,6 +26,7 @@ const SECTIONS = [
   ["calendar", "Calendario"],
   ["posts", "Publicaciones"],
   ["videos", "Vídeos"],
+  ["photos", "Fotos"],
   ["newsletter", "Newsletter"],
   ["voice-notes", "Audios"],
   ["report", "Informe"],
@@ -40,7 +43,7 @@ export default async function DashboardPage(props: { searchParams: Promise<{ wel
   const client =
     searchParams.checkout === "success" ? await confirmCheckout(found, searchParams.session_id) : await refreshBilling(found);
 
-  const { posts, videos, newsletter, voiceNotes } = await getClientContent(client.id);
+  const [{ posts, videos, newsletter, voiceNotes }, photos] = await Promise.all([getClientContent(client.id), listPhotos(client.id)]);
   const month = posts[0] ? parseDay(posts[0].scheduled_date) : new Date();
   const ready = posts.filter((p) => p.status !== "draft").length + videos.filter((v) => v.status !== "draft").length + (newsletter && newsletter.status !== "draft" ? 1 : 0);
   // Voice notes from the last 7 days count toward this week's goal of 2.
@@ -90,6 +93,12 @@ export default async function DashboardPage(props: { searchParams: Promise<{ wel
           <div className="grid gap-6 lg:grid-cols-2">
             {videos.map((v) => <VideoCard key={v.id} video={v} />)}
           </div>
+        </section>
+
+        <section id="photos" className="scroll-mt-24">
+          <h2 className="section-title mb-2">Fotos de tu clínica</h2>
+          <p className="mb-6 text-muted">Tus publicaciones se diseñan con fotos reales de tu clínica: más confianza y nada inventado.</p>
+          <PhotoLibrary clientId={client.id} photos={photos} />
         </section>
 
         <section id="newsletter" className="scroll-mt-24">

@@ -10,7 +10,7 @@
  */
 import { createBrowserSupabase } from "./supabase/browser";
 
-export type UploadPurpose = "logo" | "post_image" | "video" | "clip" | "reel" | "thumbnail" | "voice_note";
+export type UploadPurpose = "logo" | "post_image" | "video" | "clip" | "reel" | "photo" | "thumbnail" | "voice_note";
 
 export interface UploadResult {
   /** Public URL for public buckets (logos, content). */
@@ -27,6 +27,7 @@ const MAX_BYTES: Record<UploadPurpose, number> = {
   // Supabase's free plan stores files up to 50 MB: about a minute of 1080p phone video.
   clip: 50 * 1024 * 1024,
   reel: 50 * 1024 * 1024,
+  photo: 15 * 1024 * 1024,
   voice_note: 50 * 1024 * 1024,
 };
 

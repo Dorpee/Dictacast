@@ -5,10 +5,12 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { api } from "@/lib/api-client";
 import type { ContentStatus, Post } from "@/lib/types";
 import { formatDay } from "@/lib/utils";
+import type { ClinicPhoto } from "@/lib/photos";
 import { FileDrop } from "./FileDrop";
+import { type DesignBrand, PostDesigner } from "./PostDesigner";
 
 /** All posts of a clinic: quick status changes, full editing, image upload, add and delete. */
-export function PostsManager({ clientId, posts }: { clientId: string; posts: Post[] }) {
+export function PostsManager({ clientId, posts, photos, brand }: { clientId: string; posts: Post[]; photos: ClinicPhoto[]; brand: DesignBrand }) {
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -55,7 +57,7 @@ export function PostsManager({ clientId, posts }: { clientId: string; posts: Pos
               </select>
               <button type="button" className="btn-ghost btn-sm" onClick={() => setOpen(open === p.id ? null : p.id)} aria-expanded={open === p.id}>{open === p.id ? "Close" : "Edit"}</button>
             </div>
-            {open === p.id && <PostEditor post={p} clientId={clientId} onDone={() => { setOpen(null); router.refresh(); }} />}
+            {open === p.id && <PostEditor post={p} clientId={clientId} photos={photos} brand={brand} onDone={() => { setOpen(null); router.refresh(); }} />}
           </li>
         ))}
       </ul>
@@ -63,7 +65,7 @@ export function PostsManager({ clientId, posts }: { clientId: string; posts: Pos
   );
 }
 
-function PostEditor({ post, clientId, onDone }: { post: Post; clientId: string; onDone: () => void }) {
+function PostEditor({ post, clientId, photos, brand, onDone }: { post: Post; clientId: string; photos: ClinicPhoto[]; brand: DesignBrand; onDone: () => void }) {
   const [f, setF] = useState({
     title: post.title,
     caption: post.caption,
@@ -75,6 +77,7 @@ function PostEditor({ post, clientId, onDone }: { post: Post; clientId: string; 
     engagement_score: post.engagement_score?.toString() ?? "",
   });
   const [msg, setMsg] = useState("");
+  const [designing, setDesigning] = useState(false);
   const set = (k: keyof typeof f, v: string | null) => setF((x) => ({ ...x, [k]: v }));
 
   async function save() {
@@ -100,7 +103,21 @@ function PostEditor({ post, clientId, onDone }: { post: Post; clientId: string; 
       <div className="md:col-span-2"><label className="label" htmlFor={id("h")}>Hashtags</label><input id={id("h")} className="input" value={f.hashtags} onChange={(e) => set("hashtags", e.target.value)} /></div>
       <div><label className="label" htmlFor={id("d")}>Date</label><input id={id("d")} type="date" className="input" value={f.scheduled_date} onChange={(e) => set("scheduled_date", e.target.value)} /></div>
       <div><label className="label" htmlFor={id("bt")}>Best time to post</label><input id={id("bt")} className="input" value={f.best_time} onChange={(e) => set("best_time", e.target.value)} placeholder="11:00 AM" /></div>
-      <div><span className="label">Image (from Canva)</span><FileDrop purpose="post_image" clientId={clientId} accept={{ "image/*": [] }} label={f.image_url ? "Replace image" : "Drop image or click"} onUploaded={(url) => url && set("image_url", url)} /></div>
+      <div>
+        <span className="label">Image</span>
+        <div className="flex flex-wrap items-center gap-2">
+          {f.image_url && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={f.image_url} alt="" className="aspect-[4/5] w-14 rounded-md object-cover" />
+          )}
+          <button type="button" className="btn-gold btn-sm" onClick={() => setDesigning((d) => !d)} aria-expanded={designing}>{designing ? "Cerrar diseño" : "Diseñar"}</button>
+        </div>
+        <div className="mt-2"><FileDrop purpose="post_image" clientId={clientId} accept={{ "image/*": [] }} label={f.image_url ? "Or replace with your own image" : "Or drop your own image"} onUploaded={(url) => url && set("image_url", url)} /></div>
+      </div>
+      {designing && (
+        <PostDesigner clientId={clientId} title={f.title} category={f.category} photos={photos} brand={brand}
+          onSaved={(url) => { set("image_url", url); setDesigning(false); setMsg("Diseño listo. Pulsa Save post para guardarlo."); }} />
+      )}
       <div><label className="label" htmlFor={id("e")}>Engagement (after posting)</label><input id={id("e")} type="number" min={0} className="input" value={f.engagement_score} onChange={(e) => set("engagement_score", e.target.value)} placeholder="Likes + comments + saves" /></div>
       <div className="flex flex-wrap items-center gap-3 md:col-span-2">
         <button type="button" className="btn-primary btn-sm" onClick={save}>Save post</button>

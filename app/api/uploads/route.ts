@@ -10,11 +10,12 @@ import { safeFileName } from "@/lib/utils";
  * POST /api/uploads — returns a one-time signed URL so the browser can upload
  * straight to Supabase Storage. Who may upload what:
  *  - logo:        the signed-in dentist (own folder) or an admin
- *  - voice_note, clip: the clinic's dentist or an admin (clip = raw video for a Reel)
+ *  - voice_note, clip, photo: the clinic's dentist or an admin (clip = raw video for a Reel,
+ *    photo = clinic photo used to design posts)
  *  - post_image, video, thumbnail: admins only
  *  - reel: admins only; a reel edited in the browser, stored where lib/reels.ts counts it
  */
-const BUCKET = { logo: "logos", voice_note: "voice-notes", post_image: "content", video: "content", clip: "content", reel: "content", thumbnail: "content" } as const;
+const BUCKET = { logo: "logos", voice_note: "voice-notes", post_image: "content", video: "content", clip: "content", reel: "content", photo: "content", thumbnail: "content" } as const;
 type Purpose = keyof typeof BUCKET;
 
 const ALLOWED_TYPES: Record<Purpose, RegExp> = {
@@ -24,6 +25,7 @@ const ALLOWED_TYPES: Record<Purpose, RegExp> = {
   video: /^video\//,
   clip: /^video\//,
   reel: /^video\//,
+  photo: /^image\/(jpeg|png|webp)$/,
   voice_note: /^(audio\/|video\/mp4$|video\/webm$)/, // phones often label voice memos as video/mp4
 };
 
@@ -41,7 +43,7 @@ export const POST = route(async (req: Request) => {
   if (purpose === "post_image" || purpose === "video" || purpose === "thumbnail" || purpose === "reel") {
     if (!isAdmin(user)) throw new HttpError(403, "Admins only.");
     folder = (await requireClientAccess(user, b.clientId)).id;
-  } else if (purpose === "voice_note" || purpose === "clip") {
+  } else if (purpose === "voice_note" || purpose === "clip" || purpose === "photo") {
     folder = (await requireClientAccess(user, b.clientId)).id;
   } else {
     // Logo: during onboarding the clinic may not exist yet, so use the user's own folder.

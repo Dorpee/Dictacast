@@ -10,6 +10,8 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
 import { refreshBilling } from "@/lib/billing";
 import { reelsEnabled } from "@/lib/reels";
+import { listPhotos } from "@/lib/photos";
+import { PhotoLibrary } from "@/components/PhotoLibrary";
 import { getClient, getClientContent } from "@/lib/repo";
 import { formatDateTime } from "@/lib/utils";
 
@@ -26,7 +28,7 @@ export default async function ManageClientPage(props: { params: Promise<{ client
   const found = await getClient(params.clientId);
   if (!found) notFound();
   const client = await refreshBilling(found); // latest payment status from Stripe
-  const { posts, videos, newsletter, voiceNotes } = await getClientContent(client.id);
+  const [{ posts, videos, newsletter, voiceNotes }, photos] = await Promise.all([getClientContent(client.id), listPhotos(client.id)]);
 
   return (
     <>
@@ -63,7 +65,8 @@ export default async function ManageClientPage(props: { params: Promise<{ client
           <AiGenerator clientId={client.id} notes={voiceNotes} />
         </section>
 
-        <section id="posts" className="scroll-mt-24"><h2 className="section-title mb-4">Posts ({posts.length})</h2><PostsManager clientId={client.id} posts={posts} /></section>
+        <section id="photos" className="scroll-mt-24"><h2 className="section-title mb-4">Photos ({photos.length})</h2><PhotoLibrary clientId={client.id} photos={photos} /></section>
+        <section id="posts" className="scroll-mt-24"><h2 className="section-title mb-4">Posts ({posts.length})</h2><PostsManager clientId={client.id} posts={posts} photos={photos} brand={{ clinicName: client.clinic_name, brand: client.brand_color, accent: client.accent_color, logoUrl: client.logo_url }} /></section>
         <section id="videos" className="scroll-mt-24"><h2 className="section-title mb-4">Videos ({videos.length})</h2><VideosManager clientId={client.id} videos={videos} reelStyle={{ brand: client.brand_color, accent: client.accent_color, logoUrl: client.logo_url }} creatomate={reelsEnabled()} /></section>
         <section id="newsletter" className="scroll-mt-24 pb-10"><h2 className="section-title mb-4">Newsletter</h2><NewsletterEditor clientId={client.id} newsletter={newsletter} /></section>
       </main>
